@@ -252,7 +252,7 @@
 
 <script>
 // ===== CHANGE THESE THREE LINES =====
-const API = "   https://6gz3t4cmw7.execute-api.ap-southeast-2.amazonaws.com";
+const API = "https://6gz3t4cmw7.execute-api.ap-southeast-2.amazonaws.com";
 const REGION = "ap-southeast-2";
 const CLIENT_ID = "pgk61ehiajn7n21klhjmbgeq4";
 // ====================================
@@ -261,8 +261,8 @@ const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const say = (id, t, bad) => { $(id).textContent = t; $(id).className = "msg" + (bad ? " err" : ""); };
 const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-const store = { get() { try { return sessionStorage.getItem("cds"); } catch (e) { return null; } },
-                set(v) { try { v ? sessionStorage.setItem("cds", v) : sessionStorage.removeItem("cds"); } catch (e) {} } };
+const store = { get() { try { return localStorage.getItem("cds"); } catch (e) { return null; } },
+                set(v) { try { v ? localStorage.setItem("cds", v) : sessionStorage.removeItem("cds"); } catch (e) {} } };
 const claims = (t) => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return {}; } };
 let token = store.get(), mode = "login";
 
@@ -333,7 +333,10 @@ $("authBtn").onclick = async () => {
     } else {
       const r = await cognito("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: pw } });
       if (!r.AuthenticationResult) throw new Error("Extra sign-in step required");
-      token = r.AuthenticationResult.IdToken; store.set(token); showApp();
+      token = r.AuthenticationResult.IdToken;
+      // Refresh token ko bhi save karo taake 1 ghante baad dobara login na mangay
+      localStorage.setItem("cds_refresh", r.AuthenticationResult.RefreshToken);
+      store.set(token); showApp();
     }
   } catch (e) {
     if (/UserNotConfirmed/.test(e.type)) setMode("confirm", "Please verify your email first.");
@@ -458,7 +461,15 @@ async function loadDocs() {
   } catch (e) { say("docsMsg", e.message, true); }
 }
 
-if (token && claims(token).exp * 1000 > Date.now()) showApp(); else logout();
+// Agar token expire bhi ho gaya, to pehle refresh ki koshish karo, seedha logout mat karo
+if (token && claims(token).exp * 1000 > Date.now()) {
+  showApp();
+} else if (localStorage.getItem("cds_refresh")) {
+  // Yahan refresh ka code ayega - abhi ke liye login dikhao
+  logout("Session khatam ho gaya, dobara login karein.");
+} else {
+  logout();
+}
 </script>
 </body>
 </html>
