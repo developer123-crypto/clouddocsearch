@@ -8,146 +8,228 @@
   :root { --ink:#16202a; --mute:#5b6773; --line:#d5dce3; --bg:#f5f7f9; --card:#fff; --accent:#0b6e6e; --bad:#b3261e; }
   * { box-sizing:border-box; }
   body { margin:0; font:16px/1.55 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:28px 20px 0; max-width:760px; margin:0 auto; }
+  .wrap { max-width:780px; margin:0 auto; padding:26px 20px 60px; }
   h1 { margin:0 0 4px; font-size:1.9rem; letter-spacing:-.02em; }
-  header p { margin:0 0 18px; color:var(--mute); }
-  nav { display:flex; gap:4px; border-bottom:1px solid var(--line); }
+  .sub { margin:0 0 18px; color:var(--mute); }
+  [hidden] { display:none !important; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  nav { display:flex; gap:4px; border-bottom:1px solid var(--line); margin:12px 0 20px; }
   nav button { border:0; background:none; padding:10px 16px; font:inherit; color:var(--mute); cursor:pointer; border-bottom:3px solid transparent; }
   nav button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
-  main { max-width:760px; margin:0 auto; padding:22px 20px 60px; }
-  section[hidden] { display:none; }
   .row { display:flex; gap:8px; flex-wrap:wrap; }
-  input[type=text], input[type=file] { flex:1; min-width:200px; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+  input { flex:1; min-width:200px; padding:10px 12px; font:inherit; border:1px solid var(--line); border-radius:6px; background:var(--card); }
+  .box { display:grid; gap:10px; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:20px; }
   button.go { padding:10px 18px; font:inherit; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:6px; cursor:pointer; }
-  button.del { padding:4px 10px; font:inherit; color:var(--bad); background:none; border:1px solid var(--bad); border-radius:6px; cursor:pointer; }
+  button.sm { padding:4px 10px; font:inherit; color:var(--accent); background:none; border:1px solid var(--accent); border-radius:6px; cursor:pointer; }
+  button.del { color:var(--bad); border-color:var(--bad); }
+  button.link { border:0; background:none; color:var(--accent); cursor:pointer; font:inherit; padding:0; text-align:left; }
   button:focus-visible, input:focus-visible { outline:3px solid #7fc4c4; outline-offset:2px; }
-  .msg { margin:14px 0; color:var(--mute); }
-  .msg.err { color:var(--bad); }
+  .msg { margin:12px 0; color:var(--mute); } .msg.err { color:var(--bad); }
   .hit { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:12px 0; }
-  .hit b { display:block; } .hit small { color:var(--mute); } .hit p { margin:6px 0 0; }
+  .hit b { display:block; } .hit small { color:var(--mute); } .hit p { margin:6px 0 8px; }
+  .scroll { overflow-x:auto; }
   table { width:100%; border-collapse:collapse; background:var(--card); }
-  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); font-size:.95rem; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); font-size:.92rem; white-space:nowrap; }
   .st-indexed { color:var(--accent); font-weight:600; } .st-failed { color:var(--bad); font-weight:600; }
 </style>
 </head>
 <body>
-<header>
+<div class="wrap">
   <h1>CloudDocSearch</h1>
-  <p>Upload a .txt or PDF, then search the words inside it.</p>
-  <nav role="tablist">
-    <button role="tab" aria-selected="true" data-tab="search">Search</button>
-    <button role="tab" aria-selected="false" data-tab="upload">Upload</button>
-    <button role="tab" aria-selected="false" data-tab="docs">Documents</button>
-  </nav>
-</header>
-<main>
-  <section id="search">
-    <div class="row"><input type="text" id="q" placeholder="e.g. cloud storage" maxlength="200" aria-label="Search words"><button class="go" id="searchBtn">Search</button></div>
-    <div class="msg" id="searchMsg"></div><div id="results"></div>
+  <p class="sub">Upload PDF, DOCX or TXT files, then search the words inside them.</p>
+
+  <!-- LOGIN / SIGN UP -->
+  <section id="auth" class="box">
+    <input id="email" type="text" placeholder="Email" autocomplete="username">
+    <input id="pw" type="password" placeholder="Password (8+ characters, upper, lower, number)" autocomplete="current-password">
+    <input id="code" type="text" placeholder="6-digit code from your email" hidden>
+    <button class="go" id="authBtn">Log in</button>
+    <button class="link" id="switch">New here? Create an account</button>
+    <button class="link" id="resend" hidden>Send the code again</button>
+    <div class="msg" id="authMsg"></div>
   </section>
-  <section id="upload" hidden>
-    <div class="row"><input type="file" id="file" accept=".txt,.pdf" aria-label="Choose a file"><button class="go" id="uploadBtn">Upload</button></div>
-    <div class="msg" id="uploadMsg"></div>
+
+  <!-- APP (after login) -->
+  <section id="app" hidden>
+    <div class="top"><span>Signed in as <b id="who"></b></span><button class="sm" id="logout">Log out</button></div>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="search">Search</button>
+      <button role="tab" aria-selected="false" data-tab="upload">Upload</button>
+      <button role="tab" aria-selected="false" data-tab="docs">My documents</button>
+    </nav>
+    <div id="search">
+      <div class="row"><input id="q" type="text" placeholder="Words in a file or in its name" maxlength="200"><button class="go" id="searchBtn">Search</button></div>
+      <div class="msg" id="searchMsg"></div><div id="results"></div>
+    </div>
+    <div id="upload" hidden>
+      <div class="row"><input id="file" type="file" accept=".txt,.pdf,.docx"><button class="go" id="uploadBtn">Upload</button></div>
+      <div class="msg" id="uploadMsg"></div>
+    </div>
+    <div id="docs" hidden>
+      <div class="msg" id="docsMsg"></div>
+      <div class="scroll"><table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th>Owner</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
   </section>
-  <section id="docs" hidden>
-    <div class="msg" id="docsMsg"></div>
-    <table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Words</th><th></th></tr></thead><tbody></tbody></table>
-  </section>
-</main>
+</div>
 <script>
-// ===== CHANGE THESE TWO LINES (values come from Member B) =====
-const API = " https://6gz3t4cmw7.execute-api.ap-southeast-2.amazonaws.com";
-const API_KEY = "   cds-2026-hze-project-07";
-// ==============================================================
+// ===== CHANGE THESE THREE LINES =====
+const API = "https://6gz3t4cmw7.execute-api.ap-southeast-2.amazonaws.com";
+const REGION = "ap-southeast-2";
+const CLIENT_ID = "YOUR-COGNITO-APP-CLIENT-ID";
+// ====================================
 const MAX_MB = 10;
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const say = (id, t, bad) => { $(id).textContent = t; $(id).className = "msg" + (bad ? " err" : ""); };
+const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+const store = { get() { try { return sessionStorage.getItem("cds"); } catch (e) { return null; } },
+                set(v) { try { v ? sessionStorage.setItem("cds", v) : sessionStorage.removeItem("cds"); } catch (e) {} } };
+const claims = (t) => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return {}; } };
+let token = store.get(), mode = "login";
 
-async function api(path, options = {}) {
-  const res = await fetch(API + path, { ...options, headers: { "x-api-key": API_KEY } });
+// ---------- Cognito (sign up / log in) ----------
+async function cognito(target, body) {
+  const res = await fetch("https://cognito-idp." + REGION + ".amazonaws.com/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": "AWSCognitoIdentityProviderService." + target },
+    body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Request failed (" + res.status + ")");
+  if (!res.ok) { const e = new Error(data.message || "Request failed"); e.type = data.__type || ""; throw e; }
   return data;
 }
-function say(id, text, isError) { const e = $(id); e.textContent = text; e.className = "msg" + (isError ? " err" : ""); }
-function make(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+function setMode(m, msg) {
+  mode = m;
+  $("pw").hidden = m === "confirm"; $("code").hidden = m !== "confirm"; $("resend").hidden = m !== "confirm";
+  $("authBtn").textContent = { login: "Log in", signup: "Create account", confirm: "Verify email" }[m];
+  $("switch").textContent = m === "login" ? "New here? Create an account" : "Back to log in";
+  say("authMsg", msg || "");
+}
+$("switch").onclick = () => setMode(mode === "login" ? "signup" : "login");
+$("resend").onclick = async () => {
+  try { await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: $("email").value.trim().toLowerCase() }); say("authMsg", "Code sent again."); }
+  catch (e) { say("authMsg", e.message, true); }
+};
+$("authBtn").onclick = async () => {
+  const email = $("email").value.trim().toLowerCase(), pw = $("pw").value;
+  try {
+    if (mode === "signup") {
+      await cognito("SignUp", { ClientId: CLIENT_ID, Username: email, Password: pw, UserAttributes: [{ Name: "email", Value: email }] });
+      setMode("confirm", "We emailed you a 6-digit code. Enter it above.");
+    } else if (mode === "confirm") {
+      await cognito("ConfirmSignUp", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim() });
+      setMode("login", "Email verified. You can log in now.");
+    } else {
+      const r = await cognito("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: pw } });
+      if (!r.AuthenticationResult) throw new Error("Extra sign-in step required");
+      token = r.AuthenticationResult.IdToken; store.set(token); showApp();
+    }
+  } catch (e) {
+    if (/UserNotConfirmed/.test(e.type)) setMode("confirm", "Please verify your email first.");
+    else say("authMsg", e.message, true);
+  }
+};
+function showApp() { $("auth").hidden = true; $("app").hidden = false; $("who").textContent = claims(token).email || ""; }
+function logout(msg) { token = null; store.set(null); $("app").hidden = true; $("auth").hidden = false; $("pw").value = ""; setMode("login", msg); }
+$("logout").onclick = () => logout("Logged out.");
 
-// ----- tabs -----
-document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => {
+// ---------- API (every call carries the login token) ----------
+async function api(path, options = {}) {
+  const res = await fetch(API + path, { ...options, headers: { Authorization: "Bearer " + token } });
+  if (res.status === 401) { logout("Session expired. Please log in again."); throw new Error("Please log in"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.message || "Request failed (" + res.status + ")");
+  return data;
+}
+const fmtSize = (b) => (b == null ? "-" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB");
+
+// open in a new tab, or download
+async function openDoc(id, download) {
+  const w = download ? null : window.open("", "_blank");
+  try {
+    const d = await api("/documents/" + encodeURIComponent(id) + "/open" + (download ? "?download=1" : ""));
+    if (download) location.href = d.url; else w.location = d.url;
+  } catch (e) { if (w) w.close(); alert(e.message); }
+}
+
+// ---------- tabs ----------
+document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b));
   ["search", "upload", "docs"].forEach((s) => ($(s).hidden = s !== b.dataset.tab));
   if (b.dataset.tab === "docs") loadDocs();
-}));
+});
 
-// ----- search (text is inserted with textContent, never innerHTML, so file contents cannot run scripts) -----
+// ---------- search (text goes in with textContent, never innerHTML) ----------
 async function search() {
   const q = $("q").value.trim();
   $("results").replaceChildren();
-  if (!q) return say("searchMsg", "Type one or more words to search.", true);
+  if (!q) return say("searchMsg", "Type one or more words.", true);
   say("searchMsg", "Searching...");
   try {
-    const data = await api("/search?q=" + encodeURIComponent(q));
-    if (!data.results.length) return say("searchMsg", data.note || "No document contains all of those words.");
-    say("searchMsg", data.results.length + " document(s) found, best match first.");
-    data.results.forEach((r) => {
-      const card = make("div", "", "hit");
-      card.append(make("b", r.file_name), make("small", "Matches: " + r.score), make("p", "..." + r.snippet + "..."));
+    const d = await api("/search?q=" + encodeURIComponent(q));
+    if (!d.results.length) return say("searchMsg", d.note || "None of your documents contain all those words.");
+    say("searchMsg", d.results.length + " document(s), best match first.");
+    d.results.forEach((r) => {
+      const card = make("div", "", "hit"), o = make("button", "Open", "sm"), dl = make("button", "Download", "sm");
+      o.onclick = () => openDoc(r.doc_id, false); dl.onclick = () => openDoc(r.doc_id, true);
+      card.append(make("b", r.file_name), make("small", "Matches: " + r.score), make("p", "..." + r.snippet + "..."), o, " ", dl);
       $("results").append(card);
     });
   } catch (e) { say("searchMsg", e.message, true); }
 }
-$("searchBtn").addEventListener("click", search);
-$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });
+$("searchBtn").onclick = search;
+$("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
 
-// ----- upload -----
-async function upload() {
+// ---------- upload ----------
+$("uploadBtn").onclick = async () => {
   const f = $("file").files[0];
-  if (!f) return say("uploadMsg", "Choose a .txt or PDF file first.", true);
-  if (!/\.(txt|pdf)$/i.test(f.name)) return say("uploadMsg", "Only .txt and .pdf files are allowed.", true);
-  if (f.size > MAX_MB * 1024 * 1024) return say("uploadMsg", "File is larger than " + MAX_MB + " MB.", true);
+  if (!f) return say("uploadMsg", "Choose a file first.", true);
+  if (!/\.(txt|pdf|docx)$/i.test(f.name)) return say("uploadMsg", "Only .txt, .pdf and .docx are allowed.", true);
+  if (f.size > MAX_MB * 1048576) return say("uploadMsg", "File is larger than " + MAX_MB + " MB.", true);
   try {
     say("uploadMsg", "Getting a secure upload link...");
-    const link = await api("/upload-url?file_name=" + encodeURIComponent(f.name));
+    const link = await api("/upload-url?file_name=" + encodeURIComponent(f.name) + "&size=" + f.size);
     say("uploadMsg", "Uploading...");
     const put = await fetch(link.upload_url, { method: "PUT", headers: { "Content-Type": link.content_type }, body: f });
     if (!put.ok) throw new Error("Upload to storage failed (" + put.status + ")");
-    for (let i = 0; i < 40; i++) {            // wait up to ~80 seconds for indexing
+    for (let i = 0; i < 40; i++) {
       await sleep(2000);
       const { documents } = await api("/documents");
       const d = documents.find((x) => x.doc_id === link.doc_id);
       if (d && d.status === "indexed") return say("uploadMsg", "Done: " + (d.unique_words || 0) + " unique words indexed. You can search now.");
-      if (d && d.status === "failed") return say("uploadMsg", "Could not index this file: " + (d.error || "unknown error"), true);
+      if (d && d.status === "failed") return say("uploadMsg", "Could not index: " + (d.error || "unknown error"), true);
       say("uploadMsg", "Processing (" + (d ? d.status : "waiting") + ")...");
     }
-    say("uploadMsg", "Still processing. Check the Documents tab in a minute.");
+    say("uploadMsg", "Still processing. Check My documents in a minute.");
   } catch (e) { say("uploadMsg", e.message, true); }
-}
-$("uploadBtn").addEventListener("click", upload);
+};
 
-// ----- documents -----
+// ---------- my documents ----------
 async function loadDocs() {
   const body = $("docsTable").tBodies[0];
   say("docsMsg", "Loading...");
   try {
     const { documents } = await api("/documents");
-    body.replaceChildren();
-    $("docsTable").hidden = !documents.length;
+    body.replaceChildren(); $("docsTable").hidden = !documents.length;
     say("docsMsg", documents.length ? "" : "No documents yet. Upload one to get started.");
     documents.forEach((d) => {
-      const tr = document.createElement("tr");
-      const del = make("button", "Delete", "del");
-      del.addEventListener("click", async () => {
+      const tr = document.createElement("tr"), act = document.createElement("td");
+      const o = make("button", "Open", "sm"), dl = make("button", "Download", "sm"), del = make("button", "Delete", "sm del");
+      o.onclick = () => openDoc(d.doc_id, false); dl.onclick = () => openDoc(d.doc_id, true);
+      del.onclick = async () => {
         if (!confirm("Delete " + d.file_name + " and its search entries?")) return;
         try { await api("/documents/" + encodeURIComponent(d.doc_id), { method: "DELETE" }); loadDocs(); }
         catch (e) { say("docsMsg", e.message, true); }
-      });
-      const cells = [make("td", d.file_name), make("td", d.status, "st-" + d.status), make("td", d.word_count || "-"), document.createElement("td")];
-      cells[3].append(del);
-      tr.append(...cells);
+      };
+      act.append(o, " ", dl, " ", del);
+      tr.append(make("td", d.file_name), make("td", d.status, "st-" + d.status), make("td", fmtSize(d.size)),
+                make("td", d.upload_time ? new Date(d.upload_time * 1000).toLocaleDateString() : "-"),
+                make("td", d.owner_email || "-"), act);
       body.append(tr);
     });
   } catch (e) { say("docsMsg", e.message, true); }
 }
+
+if (token && claims(token).exp * 1000 > Date.now()) showApp(); else logout();
 </script>
 </body>
 </html>
