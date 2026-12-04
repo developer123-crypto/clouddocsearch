@@ -363,7 +363,8 @@ $("authBtn").onclick = async () => {
     } else if (mode === "signup") {
       const uname = $("uname").value.trim();
       if (!/^[A-Za-z0-9 ._-]{3,30}$/.test(uname)) throw new Error("Username must be 3 to 30 characters (letters, numbers, space, . _ -).");
-         await cognito("SignUp", { ClientId: CLIENT_ID, Username: email, Password: pw, UserAttributes: [{ Name: "email", Value: email }, { Name: "name", Value: uname }] });
+      await cognito("SignUp", { ClientId: CLIENT_ID, Username: email, Password: pw, UserAttributes: [{ Name: "email", Value: email }, { Name: "name", Value: uname }] });
+      setMode("confirm", "We emailed you a 6-digit code. Enter it above.");
     } else if (mode === "confirm") {
       await cognito("ConfirmSignUp", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim() });
       $("code").value = "";
@@ -375,7 +376,12 @@ $("authBtn").onclick = async () => {
     }
   } catch (e) {
     if (/UserNotConfirmed/.test(e.type)) setMode("confirm", "Please verify your email first.");
-    else say("authMsg", e.message, true);
+    else if (mode === "signup" && /UsernameExists/.test(e.type)) {
+      try {
+        await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: email });
+        setMode("confirm", "This email is registered but not verified yet. We sent you a new code.");
+      } catch (e2) { say("authMsg", "This email already has an account. Please log in.", true); }
+    } else say("authMsg", e.message, true);
   } finally { $("authBtn").disabled = false; }
 };
 function showApp() { $("auth").hidden = true; $("app").hidden = false; $("who").textContent = claims(token).name || claims(token).email ||  ""; }
