@@ -155,6 +155,10 @@
   .danger h3 { color:var(--bad); }
   .go.bad { background:var(--bad); }
   .go.bad:hover { background:#8f1e17; }
+  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .filters label { display:grid; gap:4px; font-size:.82rem; font-weight:600; color:var(--mute); }
+  .filters select { padding:9px 12px; font:inherit; color:var(--ink); background:var(--card); border:1px solid #c3ccd5; border-radius:8px; }
+   mark { background:#ffe58a; color:inherit; padding:0 2px; border-radius:3px; }
 </style>
 </head>
 <body>
@@ -188,7 +192,7 @@
       </div>
       <div class="field" id="nameWrap" hidden>
         <label for="uname">Username</label>
-        <input id="uname" type="text" maxlength="30" placeholder="e.g. hira_s" autocomplete="nickname">
+        <input id="uname" type="text" maxlength="30" placeholder="e.g. alex_smith" autocomplete="nickname">
         <span class="help">3 to 30 characters. This name is shown in the app.</span>
       </div>
 
@@ -239,6 +243,11 @@
       <h2 class="section-title">Search your documents</h2>
       <p class="section-sub">Results contain all the words you type, best match first.</p>
       <div class="row"><input id="q" type="text" placeholder="Words in a file or in its name" maxlength="200" aria-label="Search words"><button class="go" id="searchBtn">Search</button></div>
+      <div class="filters">
+        <label>File type<select id="fType"><option value="all">All types</option><option value="pdf">PDF</option><option value="docx">DOCX</option><option value="txt">TXT</option></select></label>
+        <label>Uploaded<select id="fDate"><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last year</option></select></label>
+        <label>Sort by<select id="fSort"><option value="best">Best match</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option></select></label>
+      </div>
       <div class="msg" id="searchMsg" role="status" aria-live="polite" style="margin-top:12px"></div>
       <div id="results"></div>
     </div>
@@ -416,28 +425,64 @@ document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
 });
 
 // ---------- search (text goes in with textContent, never innerHTML) ----------
+let qWords = [], lastResults = [];
+function highlight(text, words) {
+  const frag = document.createDocumentFragment();
+  if (!words.length) { frag.append(text); return frag; }
+  const re = new RegExp("(" + words.join("|") + ")", "gi");
+  text.split(re).forEach((part, i) => {
+    if (i % 2 === 1) { const m = document.createElement("mark"); m.textContent = part; frag.append(m); }
+    else frag.append(part);
+  });
+  return frag;
+}
+const pick = (id, fallback) => ($(id) ? $(id).value : fallback);
+function renderResults() {
+  const type = pick("fType", "all"), days = pick("fDate", "all"), sort = pick("fSort", "best");
+  let list = lastResults.filter((r) => type === "all" || r.file_name.toLowerCase().endsWith("." + type));
+  if (days !== "all") {
+    const cut = Date.now() / 1000 - Number(days) * 86400;
+    list = list.filter((r) => Number(r.upload_time) >= cut);
+  }
+  if (sort === "new") list.sort((a, b) => Number(b.upload_time) - Number(a.upload_time));
+  else if (sort === "old") list.sort((a, b) => Number(a.upload_time) - Number(b.upload_time));
+  else if (sort === "big") list.sort((a, b) => Number(b.size || 0) - Number(a.size || 0));
+  else list.sort((a, b) => b.score - a.score);
+  $("results").replaceChildren();
+  if (!lastResults.length) return;
+  say("searchMsg", list.length ? list.length + " of " + lastResults.length + " document(s) shown." : "No results match these filters. Try changing them.");
+  list.forEach((r) => {
+    const card = make("div", "", "hit"), top = make("div", "", "hit-top"), acts = make("div", "", "acts");
+    const o = make("button", "Open", "sm"), dl = make("button", "Download", "sm");
+    o.onclick = () => openDoc(r.doc_id, false); dl.onclick = () => openDoc(r.doc_id, true);
+    top.append(make("b", r.file_name), make("span", r.score + " match" + (r.score == 1 ? "" : "es"), "badge"));
+    const meta = make("small", fmtSize(r.size) + "  ·  " + (r.upload_time ? new Date(r.upload_time * 1000).toLocaleDateString() : "-"));
+    meta.style.color = "var(--mute)";
+    const sn = document.createElement("p");
+    (r.snippets && r.snippets.length ? r.snippets : [r.snippet]).slice(0, 2).forEach((t, i) => {
+      if (i) sn.append(document.createElement("br"));
+      sn.append("... ", highlight(t, qWords), " ...");
+    });
+    acts.append(o, dl);
+    card.append(top, meta, sn, acts);
+    $("results").append(card);
+  });
+}
 async function search() {
   const q = $("q").value.trim();
-  $("results").replaceChildren();
+  $("results").replaceChildren(); lastResults = [];
   if (!q) return say("searchMsg", "Type one or more words.", true);
   say("searchMsg", "Searching...");
   $("searchBtn").disabled = true;
   try {
     const d = await api("/search?q=" + encodeURIComponent(q));
     if (!d.results.length) return say("searchMsg", d.note || "None of your documents contain all those words.");
-    say("searchMsg", d.results.length + " document(s), best match first.");
-    d.results.forEach((r) => {
-      const card = make("div", "", "hit"), top = make("div", "", "hit-top"), acts = make("div", "", "acts");
-      const o = make("button", "Open", "sm"), dl = make("button", "Download", "sm");
-      o.onclick = () => openDoc(r.doc_id, false); dl.onclick = () => openDoc(r.doc_id, true);
-      top.append(make("b", r.file_name), make("span", r.score + " match" + (r.score == 1 ? "" : "es"), "badge"));
-      acts.append(o, dl);
-      card.append(top, make("p", "..." + r.snippet + "..."), acts);
-      $("results").append(card);
-    });
+    qWords = q.toLowerCase().match(/[a-z0-9]+/g) || [];
+    lastResults = d.results; renderResults();
   } catch (e) { say("searchMsg", e.message, true); }
   finally { $("searchBtn").disabled = false; }
 }
+["fType", "fDate", "fSort"].forEach((id) => { if ($(id)) $(id).onchange = renderResults; });
 $("searchBtn").onclick = search;
 $("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
 
