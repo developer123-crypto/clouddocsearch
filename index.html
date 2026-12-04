@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c2f3a">
 <title>CloudDocSearch</title>
+  
 <style>
   :root {
     --ink:#0f1d2b; --mute:#5a6877; --line:#dbe2e9; --bg:#f3f6f9; --card:#ffffff;
@@ -145,6 +146,15 @@
     td.acts .sm { flex:1; margin:0; }
   }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+  .prof { display:grid; gap:14px; max-width:560px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+  .stat b { display:block; font-size:1.3rem; }
+  .stat span { color:var(--mute); font-size:.85rem; }
+  .danger { border:1px solid var(--bad); background:var(--bad-soft); border-radius:var(--radius); padding:16px 18px; display:grid; gap:10px; }
+  .danger h3 { color:var(--bad); }
+  .go.bad { background:var(--bad); }
+  .go.bad:hover { background:#8f1e17; }
 </style>
 </head>
 <body>
@@ -175,6 +185,11 @@
       <div class="field">
         <label for="email">Email</label>
         <input id="email" type="text" inputmode="email" autocapitalize="none" placeholder="you@example.com" autocomplete="username">
+      </div>
+      <div class="field" id="nameWrap" hidden>
+        <label for="uname">Username</label>
+        <input id="uname" type="text" maxlength="30" placeholder="e.g. hira_s" autocomplete="nickname">
+        <span class="help">3 to 30 characters. This name is shown in the app.</span>
       </div>
 
       <div class="field" id="pwWrap">
@@ -217,6 +232,7 @@
       <button role="tab" aria-selected="true" data-tab="search">Search</button>
       <button role="tab" aria-selected="false" data-tab="upload">Upload</button>
       <button role="tab" aria-selected="false" data-tab="docs">My documents</button>
+      <button role="tab" aria-selected="false" data-tab="profile">Profile</button>
     </nav>
 
     <div id="search">
@@ -238,6 +254,27 @@
       </label>
       <div class="chosen" id="chosen"></div>
       <div class="upbar"><button class="go" id="uploadBtn">Upload</button><div class="msg" id="uploadMsg" role="status" aria-live="polite"></div></div>
+    </div>
+    
+    <div id="profile" hidden>
+      <h2 class="section-title">My profile</h2>
+      <p class="section-sub">Your account and everything stored under it.</p>
+      <div class="prof">
+        <div class="stat"><span>Username</span><b id="pName">-</b></div>
+        <div class="stat"><span>Email</span><b id="pEmail" style="font-size:1rem;word-break:break-all">-</b></div>
+        <div class="stats">
+          <div class="stat"><b id="pDocs">0</b><span>Documents</span></div>
+          <div class="stat"><b id="pIdx">0</b><span>Indexed</span></div>
+          <div class="stat"><b id="pSize">0 KB</b><span>Storage used</span></div>
+        </div>
+        <div class="danger">
+          <h3>Delete my account</h3>
+          <p>This permanently deletes your account, all your uploaded files and their search entries. It cannot be undone.</p>
+          <div class="field"><label for="delConfirm">Type your email to confirm</label><input id="delConfirm" type="text" autocomplete="off"></div>
+          <button class="go bad" id="delAccount">Delete my account and data</button>
+          <div class="msg" id="delMsg" role="status" aria-live="polite"></div>
+        </div>
+      </div>
     </div>
 
     <div id="docs" hidden>
@@ -291,6 +328,7 @@ function setMode(m, msg) {
   $("pwHelp").hidden = !(m === "signup" || m === "reset");
   $("codeWrap").hidden = m !== "confirm" && m !== "reset";
   $("resend").hidden = m !== "confirm";
+  $("nameWrap").hidden = m !== "signup";
   $("forgotBtn").hidden = m !== "login";
   $("authTitle").textContent = TITLES[m];
   $("authHint").textContent = HINTS[m];
@@ -323,8 +361,9 @@ $("authBtn").onclick = async () => {
       $("code").value = ""; $("pw").value = "";
       setMode("login", "Password changed. You can log in now.");
     } else if (mode === "signup") {
-      await cognito("SignUp", { ClientId: CLIENT_ID, Username: email, Password: pw, UserAttributes: [{ Name: "email", Value: email }] });
-      setMode("confirm", "We emailed you a 6-digit code. Enter it above.");
+      const uname = $("uname").value.trim();
+      if (!/^[A-Za-z0-9 ._-]{3,30}$/.test(uname)) throw new Error("Username must be 3 to 30 characters (letters, numbers, space, . _ -).");
+         await cognito("SignUp", { ClientId: CLIENT_ID, Username: email, Password: pw, UserAttributes: [{ Name: "email", Value: email }, { Name: "name", Value: uname }] });
     } else if (mode === "confirm") {
       await cognito("ConfirmSignUp", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim() });
       $("code").value = "";
@@ -339,7 +378,7 @@ $("authBtn").onclick = async () => {
     else say("authMsg", e.message, true);
   } finally { $("authBtn").disabled = false; }
 };
-function showApp() { $("auth").hidden = true; $("app").hidden = false; $("who").textContent = claims(token).email || ""; }
+function showApp() { $("auth").hidden = true; $("app").hidden = false; $("who").textContent = claims(token).name || claims(token).email ||  ""; }
 function logout(msg) { token = null; store.set(null); $("app").hidden = true; $("auth").hidden = false; $("pw").value = ""; setMode("login", msg); }
 $("logout").onclick = () => logout("Logged out.");
 
@@ -365,8 +404,9 @@ async function openDoc(id, download) {
 // ---------- tabs ----------
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b));
-  ["search", "upload", "docs"].forEach((s) => ($(s).hidden = s !== b.dataset.tab));
+  ["search", "upload", "docs", "profile"].forEach((s) => ($(s).hidden = s !== b.dataset.tab));
   if (b.dataset.tab === "docs") loadDocs();
+  if (b.dataset.tab === "profile") loadProfile();
 });
 
 // ---------- search (text goes in with textContent, never innerHTML) ----------
@@ -450,13 +490,35 @@ async function loadDocs() {
                 cell("Status", make("span", d.status, "pill st-" + d.status)),
                 cell("Size", document.createTextNode(fmtSize(d.size))),
                 cell("Date", document.createTextNode(d.upload_time ? new Date(d.upload_time * 1000).toLocaleDateString() : "-")),
-                cell("Owner", document.createTextNode(d.owner_email || "-")),
+                cell("Owner", document.createTextNode(d.owner_name ||d.owner_email || "-")),
                 actTd);
       body.append(tr);
     });
   } catch (e) { say("docsMsg", e.message, true); }
 }
-
+// ---------- profile + delete account ----------
+async function loadProfile() {
+  const c = claims(token);
+  $("pName").textContent = c.name || "(not set)";
+  $("pEmail").textContent = c.email || "-";
+  try {
+    const { documents } = await api("/documents");
+    $("pDocs").textContent = documents.length;
+    $("pIdx").textContent = documents.filter((d) => d.status === "indexed").length;
+    $("pSize").textContent = fmtSize(documents.reduce((n, d) => n + (Number(d.size) || 0), 0));
+  } catch (e) { say("delMsg", e.message, true); }
+}
+$("delAccount").onclick = async () => {
+  const email = claims(token).email || "";
+  if ($("delConfirm").value.trim().toLowerCase() !== email.toLowerCase()) return say("delMsg", "Type your email exactly to confirm.", true);
+  if (!confirm("Delete your account and ALL your documents? This cannot be undone.")) return;
+  $("delAccount").disabled = true; say("delMsg", "Deleting your data...");
+  try {
+    await api("/account?confirm=DELETE", { method: "DELETE" });
+    $("delConfirm").value = ""; logout("Your account and all your data were deleted.");
+  } catch (e) { say("delMsg", e.message, true); }
+  finally { $("delAccount").disabled = false; }
+};
 if (token && claims(token).exp * 1000 > Date.now()) showApp(); else logout();
 </script>
 </body>
