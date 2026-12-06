@@ -5,232 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0c2f3a">
 <title>CloudDocSearch</title>
-  
 <style>
-  :root {
-    --ink:#0f1d2b; --mute:#5a6877; --line:#dbe2e9; --bg:#f3f6f9; --card:#ffffff;
-    --accent:#0b6e6e; --accent-dark:#095a5a; --accent-soft:#e3f2f2;
-    --deep:#0c2f3a; --bad:#b3261e; --bad-soft:#fdecea; --ok-soft:#e6f4ea; --warn-soft:#fff4e0; --warn:#8a5a00;
-    --radius:10px;
-    --font:"Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
-  }
-  * { box-sizing:border-box; }
-  html { -webkit-text-size-adjust:100%; }
-  body { margin:0; font:16px/1.55 var(--font); color:var(--ink); background:var(--bg); min-height:100vh; }
-  [hidden] { display:none !important; }
-  h1, h2, h3, p { margin:0; }
-  button { font:inherit; cursor:pointer; }
-  button:focus-visible, input:focus-visible, .drop:focus-within { outline:3px solid #7fc4c4; outline-offset:2px; }
-
-  /* ---------- logo ---------- */
-  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.1rem; letter-spacing:-.01em; }
-  .logo svg { flex:none; }
-
-  /* ---------- form controls ---------- */
-  .field { display:grid; gap:6px; }
-  .field label { font-size:.9rem; font-weight:600; }
-  .field .help { font-size:.82rem; color:var(--mute); }
-  input[type="text"], input[type="password"] {
-    width:100%; padding:11px 13px; font:inherit; color:var(--ink); background:var(--card);
-    border:1px solid #c3ccd5; border-radius:8px; transition:border-color .15s;
-  }
-  input[type="text"]:hover, input[type="password"]:hover { border-color:#94a3b1; }
-  input[type="text"]:focus, input[type="password"]:focus { border-color:var(--accent); }
-  .pwrow { position:relative; }
-  .pwrow input { padding-right:68px; }
-  .pwrow button { position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; color:var(--accent); font-size:.85rem; font-weight:600; padding:6px 8px; border-radius:6px; }
-
-  .go { padding:11px 20px; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:8px; transition:background .15s; }
-  .go:hover { background:var(--accent-dark); }
-  .go:disabled { opacity:.6; cursor:progress; }
-  .sm { padding:5px 12px; font-size:.88rem; font-weight:600; color:var(--accent); background:var(--card); border:1px solid var(--accent); border-radius:7px; transition:background .15s; }
-  .sm:hover { background:var(--accent-soft); }
-  .sm.del { color:var(--bad); border-color:var(--bad); }
-  .sm.del:hover { background:var(--bad-soft); }
-  .link { border:0; background:none; color:var(--accent); font-weight:600; padding:4px 0; text-align:left; }
-  .link:hover { text-decoration:underline; }
-
-  .msg { min-height:1.4em; font-size:.93rem; color:var(--mute); }
-  .msg.err { color:var(--bad); font-weight:600; }
-
-  /* ---------- sign-in screen ---------- */
-  .auth { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); min-height:100vh; }
-  .brand { background:var(--deep); color:#e9f3f4; padding:40px 48px; display:flex; flex-direction:column; justify-content:space-between; gap:40px; }
-  .brand .logo { color:#fff; }
-  .brand > div:last-child { margin:80px 0 auto; }
-  .brand h1 { font-size:2.3rem; line-height:1.15; letter-spacing:-.025em; color:#fff; max-width:15em; }
-  .brand p { margin-top:14px; color:#b9d2d6; max-width:30em; }
-  .points { list-style:none; padding:0; margin:26px 0 0; display:grid; gap:10px; }
-  .points li { display:flex; gap:10px; align-items:center; color:#d6e8ea; }
-  .points svg { flex:none; }
-  .panel { display:flex; align-items:center; justify-content:center; padding:32px 20px; }
-  .box { width:100%; max-width:400px; display:grid; gap:16px; }
-  .box h2 { font-size:1.6rem; letter-spacing:-.02em; }
-  .box .hint { color:var(--mute); margin-top:-8px; }
-
-  /* ---------- app shell ---------- */
-  .bar { background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
-  .bar-in { max-width:960px; margin:0 auto; padding:12px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-  .bar .logo { color:var(--deep); }
-  .user { display:flex; align-items:center; gap:12px; min-width:0; color:var(--mute); font-size:.92rem; }
-  .user b { color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; display:inline-block; max-width:240px; vertical-align:bottom; }
-  .wrap { max-width:960px; margin:0 auto; padding:24px 20px 60px; }
-
-  nav { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:22px; overflow-x:auto; }
-  nav button { border:0; background:none; padding:11px 18px; color:var(--mute); border-bottom:3px solid transparent; white-space:nowrap; margin-bottom:-1px; }
-  nav button:hover { color:var(--ink); }
-  nav button[aria-selected="true"] { color:var(--accent-dark); border-bottom-color:var(--accent); font-weight:600; }
-
-  .section-title { font-size:1.25rem; letter-spacing:-.01em; margin-bottom:4px; }
-  .section-sub { color:var(--mute); margin-bottom:16px; }
-  .row { display:flex; gap:10px; }
-  .row input { flex:1; min-width:0; }
-
-  /* ---------- search results ---------- */
-  .hit { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; margin:12px 0; }
-  .hit-top { display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap; }
-  .hit b { font-size:1.02rem; word-break:break-word; }
-  .badge { font-size:.8rem; font-weight:600; color:var(--accent-dark); background:var(--accent-soft); border-radius:999px; padding:2px 10px; white-space:nowrap; }
-  .hit p { margin:8px 0 12px; color:#34424f; font-size:.95rem; word-break:break-word; }
-  .hit .acts { display:flex; gap:8px; flex-wrap:wrap; }
-
-  /* ---------- upload ---------- */
-  .drop { display:block; border:2px dashed #b4c2cf; border-radius:var(--radius); background:var(--card); padding:34px 20px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; }
-  .drop:hover, .drop.over { border-color:var(--accent); background:var(--accent-soft); }
-  .drop svg { margin:0 auto 8px; display:block; }
-  .drop strong { display:block; }
-  .drop span { color:var(--mute); font-size:.9rem; }
-  .drop input { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
-  .chosen { margin:12px 0; font-weight:600; word-break:break-word; }
-  .upbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-
-  /* ---------- documents ---------- */
-  .scroll { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); }
-  table { width:100%; border-collapse:collapse; }
-  th { text-align:left; padding:11px 14px; background:#f8fafc; color:var(--mute); font-size:.85rem; font-weight:600; border-bottom:1px solid var(--line); }
-  td { padding:11px 14px; border-bottom:1px solid var(--line); font-size:.93rem; vertical-align:middle; }
-  tbody tr:last-child td { border-bottom:0; }
-  td:first-child { word-break:break-word; min-width:180px; font-weight:600; }
-  td.acts { white-space:nowrap; }
-  td.acts .sm { margin-right:4px; }
-  .pill { display:inline-block; font-size:.82rem; font-weight:600; padding:2px 10px; border-radius:999px; background:var(--warn-soft); color:var(--warn); }
-  .pill.st-indexed { background:var(--ok-soft); color:#1e6b34; }
-  .pill.st-failed { background:var(--bad-soft); color:var(--bad); }
-
-  /* ---------- tablet & mobile ---------- */
-  @media (max-width:900px) {
-    .auth { grid-template-columns:1fr; min-height:0; }
-    .brand { padding:24px 22px; gap:18px; }
-    .brand h1 { font-size:1.6rem; }
-    .brand p, .points, .brand small { display:none; }
-    .panel { align-items:flex-start; padding:28px 20px 40px; }
-  }
-  @media (max-width:640px) {
-    body { font-size:15.5px; }
-    .bar-in, .wrap { padding-left:14px; padding-right:14px; }
-    .user .label { display:none; }
-    .user b { max-width:150px; }
-    nav button { flex:1; padding:11px 8px; text-align:center; }
-    .row { flex-direction:column; }
-    .row .go, .upbar .go { width:100%; }
-    .hit .acts .sm { flex:1; }
-    .scroll { background:none; border:0; overflow:visible; }
-    table, tbody, tr, td { display:block; width:100%; }
-    thead { display:none; }
-    tbody tr { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:6px 14px; margin-bottom:12px; }
-    td { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:8px 0; border-bottom:1px solid #eef2f6; text-align:right; word-break:break-word; }
-    td::before { content:attr(data-label); color:var(--mute); font-weight:600; font-size:.85rem; text-align:left; flex:none; }
-    td:first-child { min-width:0; }
-    td.acts { border-bottom:0; padding-top:12px; justify-content:flex-start; flex-wrap:wrap; white-space:normal; }
-    td.acts::before { content:none; }
-    td.acts .sm { flex:1; margin:0; }
-  }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
-  .prof { display:grid; gap:14px; max-width:560px; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .stat { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
-  .stat b { display:block; font-size:1.3rem; }
-  .stat span { color:var(--mute); font-size:.85rem; }
-  .danger { border:1px solid var(--bad); background:var(--bad-soft); border-radius:var(--radius); padding:16px 18px; display:grid; gap:10px; }
-  .danger h3 { color:var(--bad); }
-  .go.bad { background:var(--bad); }
-  .go.bad:hover { background:#8f1e17; }
-  .filters { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
-  .filters label { display:grid; gap:4px; font-size:.82rem; font-weight:600; color:var(--mute); }
-  .filters select { padding:9px 12px; font:inherit; color:var(--ink); background:var(--card); border:1px solid #c3ccd5; border-radius:8px; }
-   mark { background:#ffe58a; color:inherit; padding:0 2px; border-radius:3px; }
+:root{--ink:#0f1d2b;--mute:#5a6877;--line:#dbe2e9;--bg:#f3f6f9;--card:#fff;--accent:#0b6e6e;--accent-dark:#095a5a;--accent-soft:#e3f2f2;--deep:#0c2f3a;--bad:#b3261e;--bad-soft:#fdecea;--ok-soft:#e6f4ea;--warn-soft:#fff4e0;--warn:#8a5a00;--radius:10px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 "Segoe UI",Roboto,Arial,system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid #7fc4c4;outline-offset:2px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.field{display:grid;gap:6px}.field label{font-size:.9rem;font-weight:600}.help{font-size:.82rem;color:var(--mute)}
+input[type=text],input[type=password],select{width:100%;padding:11px 13px;font:inherit;color:var(--ink);background:var(--card);border:1px solid #c3ccd5;border-radius:8px}
+input:focus,select:focus{border-color:var(--accent)}
+.pwrow{position:relative}.pwrow input{padding-right:68px}
+.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-size:.85rem;font-weight:600;padding:6px 8px}
+.go{padding:11px 20px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:8px}.go:hover{background:var(--accent-dark)}.go:disabled{opacity:.6;cursor:progress}
+.go.bad{background:var(--bad)}.go.bad:hover{background:#8f1e17}
+.sm{padding:5px 12px;font-size:.88rem;font-weight:600;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:7px}.sm:hover{background:var(--accent-soft)}
+.sm.del{color:var(--bad);border-color:var(--bad)}.sm.del:hover{background:var(--bad-soft)}
+.link{border:0;background:none;color:var(--accent);font-weight:600;padding:4px 0;text-align:left}.link:hover{text-decoration:underline}
+.msg{min-height:1.4em;font-size:.93rem;color:var(--mute)}.msg.err{color:var(--bad);font-weight:600}
+.auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
+.brand{background:var(--deep);color:#e9f3f4;padding:40px 48px;display:flex;flex-direction:column}
+.brand .logo{color:#fff}.brand>div:last-child{margin:auto 0}
+.brand h1{font-size:2.3rem;line-height:1.15;letter-spacing:-.025em;color:#fff;max-width:15em}
+.brand p{margin-top:14px;color:#b9d2d6;max-width:30em}
+.points{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}.points li{display:flex;gap:10px;align-items:center;color:#d6e8ea}
+.panel{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+.box{width:100%;max-width:400px;display:grid;gap:16px}.box h2{font-size:1.6rem}.box .hint{color:var(--mute);margin-top:-8px}
+.bar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar-in{max-width:960px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}.bar .logo{color:var(--deep)}
+.user{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:.92rem}.user b{color:var(--ink);display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.wrap{max-width:960px;margin:0 auto;padding:24px 20px 60px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+nav button{border:0;background:none;padding:11px 18px;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap;margin-bottom:-1px}
+nav button[aria-selected=true]{color:var(--accent-dark);border-bottom-color:var(--accent);font-weight:600}
+.section-title{font-size:1.25rem;margin-bottom:4px}.section-sub{color:var(--mute);margin-bottom:16px}
+.row{display:flex;gap:10px}.row input{flex:1;min-width:0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.filters label{display:grid;gap:4px;font-size:.82rem;font-weight:600;color:var(--mute)}.filters select{width:auto}
+.hit{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:12px 0}
+.hit-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.hit b{word-break:break-word}
+.badge{font-size:.8rem;font-weight:600;color:var(--accent-dark);background:var(--accent-soft);border-radius:999px;padding:2px 10px}
+.hit p{margin:8px 0 12px;color:#34424f;font-size:.95rem;word-break:break-word}.acts{display:flex;gap:8px;flex-wrap:wrap}
+mark{background:#ffe58a;color:inherit;padding:0 2px;border-radius:3px}
+.drop{display:block;border:2px dashed #b4c2cf;border-radius:var(--radius);background:var(--card);padding:34px 20px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}.drop svg{margin:0 auto 8px;display:block}.drop strong{display:block}.drop span{color:var(--mute);font-size:.9rem}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.chosen{margin:12px 0;font-weight:600;word-break:break-word}.upbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse}th{text-align:left;padding:11px 14px;background:#f8fafc;color:var(--mute);font-size:.85rem;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:middle}tbody tr:last-child td{border-bottom:0}
+td:first-child{word-break:break-word;min-width:180px;font-weight:600}td.acts{white-space:nowrap}td.acts .sm{margin-right:4px}
+.pill{display:inline-block;font-size:.82rem;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
+.pill.st-indexed{background:var(--ok-soft);color:#1e6b34}.pill.st-failed{background:var(--bad-soft);color:var(--bad)}
+.prof{display:grid;gap:14px;max-width:560px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}.stat b{display:block;font-size:1.3rem}.stat span{color:var(--mute);font-size:.85rem}
+.danger{border:1px solid var(--bad);background:var(--bad-soft);border-radius:var(--radius);padding:16px 18px;display:grid;gap:10px}.danger h3{color:var(--bad)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:22px;width:92%;max-width:520px;color:var(--ink)}dialog::backdrop{background:rgba(12,47,58,.55)}
+dialog label{display:grid;gap:6px;font-weight:600;margin:12px 0}dialog .row{margin-top:12px;flex-wrap:wrap}dialog h3{margin-bottom:6px}
+@media(max-width:900px){.auth{grid-template-columns:1fr;min-height:0}.brand{padding:24px 22px}.brand h1{font-size:1.6rem}.brand p,.points{display:none}.panel{align-items:flex-start;padding:28px 20px 40px}}
+@media(max-width:640px){.bar-in,.wrap{padding-left:14px;padding-right:14px}.user .label{display:none}.user b{max-width:150px}nav button{flex:1;padding:11px 8px}
+.row{flex-direction:column}dialog .row{flex-direction:row}.row .go,.upbar .go{width:100%}.hit .acts .sm{flex:1}
+.scroll{background:none;border:0;overflow:visible}table,tbody,tr,td{display:block;width:100%}thead{display:none}
+tbody tr{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:6px 14px;margin-bottom:12px}
+td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid #eef2f6;text-align:right;word-break:break-word}
+td::before{content:attr(data-label);color:var(--mute);font-weight:600;font-size:.85rem;text-align:left;flex:none}td:first-child{min-width:0}
+td.acts{border-bottom:0;padding-top:12px;justify-content:flex-start;flex-wrap:wrap;white-space:normal}td.acts::before{content:none}td.acts .sm{flex:1;margin:0}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="lg" viewBox="0 0 34 34"><rect width="34" height="34" rx="8" fill="#0b6e6e"/><path d="M10 8h9l5 5v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="#fff" opacity=".95"/><path d="M13 17h8M13 21h6" stroke="#0b6e6e" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="tk" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#14898a"/><path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
 
-<!-- LOGIN / SIGN UP -->
 <main id="auth" class="auth">
   <aside class="brand">
-    <div class="logo">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#0b6e6e"/><path d="M10 8h9l5 5v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="#fff" opacity=".95"/><path d="M13 17h8M13 21h6" stroke="#0b6e6e" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <span>CloudDocSearch</span>
-    </div>
+    <div class="logo"><svg width="34" height="34"><use href="#lg"/></svg><span>CloudDocSearch</span></div>
     <div>
       <h1>Search inside your documents, not just their names.</h1>
       <p>Upload PDF, DOCX or TXT files. Every word is indexed, so you can find the right file in seconds.</p>
       <ul class="points">
-        <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#14898a"/><path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Your documents stay private to your account</li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#14898a"/><path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>PDF, DOCX and TXT files up to 10 MB</li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#14898a"/><path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Open or download any file after you find it</li>
+        <li><svg width="18" height="18"><use href="#tk"/></svg>Your documents stay private to your account</li>
+        <li><svg width="18" height="18"><use href="#tk"/></svg>PDF, DOCX and TXT files up to 10 MB</li>
+        <li><svg width="18" height="18"><use href="#tk"/></svg>Open, download or share any file after you find it</li>
       </ul>
     </div>
   </aside>
-
-  <section class="panel">
-    <div class="box">
-      <h2 id="authTitle">Log in</h2>
-      <p class="hint" id="authHint"></p>
-
-      <div class="field">
-        <label for="email">Email</label>
-        <input id="email" type="text" inputmode="email" autocapitalize="none" placeholder="you@example.com" autocomplete="username">
-      </div>
-      <div class="field" id="nameWrap" hidden>
-        <label for="uname">Username</label>
-        <input id="uname" type="text" maxlength="30" placeholder="e.g. alex_smith" autocomplete="nickname">
-        <span class="help">3 to 30 characters. This name is shown in the app.</span>
-      </div>
-
-      <div class="field" id="pwWrap">
-        <label for="pw" id="pwLabel">Password</label>
-        <div class="pwrow">
-          <input id="pw" type="password" autocomplete="current-password">
-          <button type="button" id="togglePw" aria-label="Show password">Show</button>
-        </div>
-        <span class="help" id="pwHelp" hidden>At least 8 characters, with upper case, lower case and a number.</span>
-      </div>
-
-      <div class="field" id="codeWrap" hidden>
-        <label for="code">6-digit code</label>
-        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">
-      </div>
-
-      <button class="go" id="authBtn">Log in</button>
-      <button class="link" id="forgotBtn">Forgot password?</button>
-      <button class="link" id="resend" hidden>Send the code again</button>
-      <button class="link" id="switch">New here? Create an account</button>
-      <div class="msg" id="authMsg" role="status" aria-live="polite"></div>
-    </div>
-  </section>
+  <section class="panel"><div class="box">
+    <h2 id="authTitle">Log in</h2><p class="hint" id="authHint"></p>
+    <div class="field"><label for="email">Email</label><input id="email" type="text" inputmode="email" autocapitalize="none" placeholder="you@example.com" autocomplete="username"></div>
+    <div class="field" id="nameWrap" hidden><label for="uname">Username</label><input id="uname" type="text" maxlength="30" placeholder="e.g. hira_s" autocomplete="nickname"><span class="help">3 to 30 characters. This name is shown in the app.</span></div>
+    <div class="field" id="pwWrap"><label for="pw" id="pwLabel">Password</label>
+      <div class="pwrow"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="togglePw" aria-label="Show password">Show</button></div>
+      <span class="help" id="pwHelp" hidden>At least 8 characters, with upper case, lower case and a number.</span></div>
+    <div class="field" id="codeWrap" hidden><label for="code">6-digit code</label><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"></div>
+    <button class="go" id="authBtn">Log in</button>
+    <button class="link" id="forgotBtn">Forgot password?</button>
+    <button class="link" id="resend" hidden>Send the code again</button>
+    <button class="link" id="switch">New here? Create an account</button>
+    <div class="msg" id="authMsg" role="status" aria-live="polite"></div>
+  </div></section>
 </main>
 
-<!-- APP (after login) -->
 <div id="app" hidden>
-  <header class="bar">
-    <div class="bar-in">
-      <div class="logo">
-        <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#0b6e6e"/><path d="M10 8h9l5 5v13a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="#fff" opacity=".95"/><path d="M13 17h8M13 21h6" stroke="#0b6e6e" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <span>CloudDocSearch</span>
-      </div>
-      <div class="user"><span><span class="label">Signed in as </span><b id="who"></b></span><button class="sm" id="logout">Log out</button></div>
-    </div>
-  </header>
-
+  <header class="bar"><div class="bar-in">
+    <div class="logo"><svg width="30" height="30"><use href="#lg"/></svg><span>CloudDocSearch</span></div>
+    <div class="user"><span><span class="label">Signed in as </span><b id="who"></b></span><button class="sm" id="logout">Log out</button></div>
+  </div></header>
   <div class="wrap">
     <nav role="tablist">
       <button role="tab" aria-selected="true" data-tab="search">Search</button>
@@ -254,28 +136,30 @@
 
     <div id="upload" hidden>
       <h2 class="section-title">Upload a document</h2>
-      <p class="section-sub">PDF, DOCX or TXT, up to 10 MB. It becomes searchable once indexing finishes.</p>
+      <p class="section-sub">PDF, DOCX or TXT, up to 10 MB. Scanned PDFs are read with OCR. It becomes searchable once indexing finishes.</p>
       <label class="drop" id="drop">
         <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 27V11m0 0l-7 7m7-7l7 7" fill="none" stroke="#0b6e6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28v3a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-3" fill="none" stroke="#0b6e6e" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <strong>Choose a file or drop it here</strong>
-        <span>.txt, .pdf or .docx</span>
+        <strong>Choose a file or drop it here</strong><span>.txt, .pdf or .docx</span>
         <input id="file" type="file" accept=".txt,.pdf,.docx">
       </label>
       <div class="chosen" id="chosen"></div>
       <div class="upbar"><button class="go" id="uploadBtn">Upload</button><div class="msg" id="uploadMsg" role="status" aria-live="polite"></div></div>
     </div>
-    
+
+    <div id="docs" hidden>
+      <h2 class="section-title">My documents</h2>
+      <p class="section-sub">Files you have uploaded and their indexing status.</p>
+      <div class="msg" id="docsMsg" role="status" aria-live="polite"></div>
+      <div class="scroll"><table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th>Owner</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+
     <div id="profile" hidden>
       <h2 class="section-title">My profile</h2>
       <p class="section-sub">Your account and everything stored under it.</p>
       <div class="prof">
         <div class="stat"><span>Username</span><b id="pName">-</b></div>
         <div class="stat"><span>Email</span><b id="pEmail" style="font-size:1rem;word-break:break-all">-</b></div>
-        <div class="stats">
-          <div class="stat"><b id="pDocs">0</b><span>Documents</span></div>
-          <div class="stat"><b id="pIdx">0</b><span>Indexed</span></div>
-          <div class="stat"><b id="pSize">0 KB</b><span>Storage used</span></div>
-        </div>
+        <div class="stats"><div class="stat"><b id="pDocs">0</b><span>Documents</span></div><div class="stat"><b id="pIdx">0</b><span>Indexed</span></div><div class="stat"><b id="pSize">0 KB</b><span>Storage used</span></div></div>
         <div class="danger">
           <h3>Delete my account</h3>
           <p>This permanently deletes your account, all your uploaded files and their search entries. It cannot be undone.</p>
@@ -285,15 +169,21 @@
         </div>
       </div>
     </div>
-
-    <div id="docs" hidden>
-      <h2 class="section-title">My documents</h2>
-      <p class="section-sub">Files you have uploaded and their indexing status.</p>
-      <div class="msg" id="docsMsg" role="status" aria-live="polite"></div>
-      <div class="scroll"><table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th>Owner</th><th></th></tr></thead><tbody></tbody></table></div>
-    </div>
   </div>
 </div>
+
+<dialog id="shareDlg">
+  <h3>Share this file</h3>
+  <p class="section-sub">Anyone with the link can open the file until it expires. No login needed.</p>
+  <label>Link valid for<select id="shareMin"><option value="15">15 minutes</option><option value="60" selected>1 hour</option></select></label>
+  <input id="shareUrl" type="text" readonly aria-label="Share link">
+  <div class="row"><button class="go" id="shareMake">Create link</button><button class="sm" id="shareCopy">Copy</button><button class="sm" id="shareClose">Close</button></div>
+  <div class="row" id="shareApps" hidden><button class="sm" id="shWa">WhatsApp</button><button class="sm" id="shFb">Facebook</button><button class="sm" id="shMail">Email</button></div>
+  <p class="help" id="shareHint" hidden style="margin-top:8px">Instagram: tap Copy, then paste the link in a chat or your bio.</p>
+  <p class="section-sub" style="margin:16px 0 8px">Or send the file itself (opens your share menu):</p>
+  <button class="go" id="shareFile">Send the file</button>
+  <div class="msg" id="shareMsg" role="status" aria-live="polite"></div>
+</dialog>
 
 <script>
 // ===== CHANGE THESE THREE LINES =====
@@ -309,9 +199,11 @@ const make = (tag, text, cls) => { const e = document.createElement(tag); e.text
 const store = { get() { try { return sessionStorage.getItem("cds"); } catch (e) { return null; } },
                 set(v) { try { v ? sessionStorage.setItem("cds", v) : sessionStorage.removeItem("cds"); } catch (e) {} } };
 const claims = (t) => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) { return {}; } };
+const fmtSize = (b) => (b == null ? "-" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB");
+const fmtDate = (t) => (t ? new Date(t * 1000).toLocaleDateString() : "-");
 let token = store.get(), mode = "login";
 
-// ---------- Cognito (sign up / log in / forgot password) ----------
+// ---------- Cognito: sign up / log in / forgot password ----------
 async function cognito(target, body) {
   const res = await fetch("https://cognito-idp." + REGION + ".amazonaws.com/", {
     method: "POST",
@@ -322,26 +214,21 @@ async function cognito(target, body) {
   return data;
 }
 const TITLES = { login: "Log in", signup: "Create your account", confirm: "Verify your email", forgot: "Reset your password", reset: "Choose a new password" };
-const HINTS = {
-  login: "Log in to search and manage your documents.",
-  signup: "Create an account to start uploading documents.",
-  confirm: "Enter the 6-digit code we sent to your email.",
-  forgot: "Enter your email and we will send you a reset code.",
-  reset: "Enter the code from your email and choose a new password."
-};
+const HINTS = { login: "Log in to search and manage your documents.", signup: "Create an account to start uploading documents.",
+  confirm: "Enter the 6-digit code we sent to your email.", forgot: "Enter your email and we will send you a reset code.",
+  reset: "Enter the code from your email and choose a new password." };
+const BTNS = { login: "Log in", signup: "Create account", confirm: "Verify email", forgot: "Send reset code", reset: "Set new password" };
 function setMode(m, msg) {
   mode = m;
   $("pwWrap").hidden = m === "confirm" || m === "forgot";
   $("pwLabel").textContent = m === "reset" ? "New password" : "Password";
   $("pw").autocomplete = (m === "signup" || m === "reset") ? "new-password" : "current-password";
   $("pwHelp").hidden = !(m === "signup" || m === "reset");
+  $("nameWrap").hidden = m !== "signup";
   $("codeWrap").hidden = m !== "confirm" && m !== "reset";
   $("resend").hidden = m !== "confirm";
-  $("nameWrap").hidden = m !== "signup";
   $("forgotBtn").hidden = m !== "login";
-  $("authTitle").textContent = TITLES[m];
-  $("authHint").textContent = HINTS[m];
-  $("authBtn").textContent = { login: "Log in", signup: "Create account", confirm: "Verify email", forgot: "Send reset code", reset: "Set new password" }[m];
+  $("authTitle").textContent = TITLES[m]; $("authHint").textContent = HINTS[m]; $("authBtn").textContent = BTNS[m];
   $("switch").textContent = m === "login" ? "New here? Create an account" : "Back to log in";
   say("authMsg", msg || "");
 }
@@ -349,11 +236,9 @@ $("switch").onclick = () => setMode(mode === "login" ? "signup" : "login");
 $("forgotBtn").onclick = () => setMode("forgot");
 $("togglePw").onclick = () => {
   const show = $("pw").type === "password";
-  $("pw").type = show ? "text" : "password";
-  $("togglePw").textContent = show ? "Hide" : "Show";
-  $("togglePw").setAttribute("aria-label", show ? "Hide password" : "Show password");
+  $("pw").type = show ? "text" : "password"; $("togglePw").textContent = show ? "Hide" : "Show";
 };
-["email", "pw", "code"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") $("authBtn").click(); }));
+["email", "uname", "pw", "code"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") $("authBtn").click(); }));
 $("resend").onclick = async () => {
   try { await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: $("email").value.trim().toLowerCase() }); say("authMsg", "Code sent again."); }
   catch (e) { say("authMsg", e.message, true); }
@@ -367,8 +252,7 @@ $("authBtn").onclick = async () => {
       setMode("reset", "We emailed you a code. Enter it and your new password.");
     } else if (mode === "reset") {
       await cognito("ConfirmForgotPassword", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim(), Password: pw });
-      $("code").value = ""; $("pw").value = "";
-      setMode("login", "Password changed. You can log in now.");
+      $("code").value = ""; $("pw").value = ""; setMode("login", "Password changed. You can log in now.");
     } else if (mode === "signup") {
       const uname = $("uname").value.trim();
       if (!/^[A-Za-z0-9 ._-]{3,30}$/.test(uname)) throw new Error("Username must be 3 to 30 characters (letters, numbers, space, . _ -).");
@@ -376,8 +260,7 @@ $("authBtn").onclick = async () => {
       setMode("confirm", "We emailed you a 6-digit code. Enter it above.");
     } else if (mode === "confirm") {
       await cognito("ConfirmSignUp", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim() });
-      $("code").value = "";
-      setMode("login", "Email verified. You can log in now.");
+      $("code").value = ""; setMode("login", "Email verified. You can log in now.");
     } else {
       const r = await cognito("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: pw } });
       if (!r.AuthenticationResult) throw new Error("Extra sign-in step required");
@@ -386,14 +269,12 @@ $("authBtn").onclick = async () => {
   } catch (e) {
     if (/UserNotConfirmed/.test(e.type)) setMode("confirm", "Please verify your email first.");
     else if (mode === "signup" && /UsernameExists/.test(e.type)) {
-      try {
-        await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: email });
-        setMode("confirm", "This email is registered but not verified yet. We sent you a new code.");
-      } catch (e2) { say("authMsg", "This email already has an account. Please log in.", true); }
+      try { await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: email }); setMode("confirm", "This email is registered but not verified yet. We sent you a new code."); }
+      catch (e2) { say("authMsg", "This email already has an account. Please log in.", true); }
     } else say("authMsg", e.message, true);
   } finally { $("authBtn").disabled = false; }
 };
-function showApp() { $("auth").hidden = true; $("app").hidden = false; $("who").textContent = claims(token).name || claims(token).email ||  ""; }
+function showApp() { $("auth").hidden = true; $("app").hidden = false; const c = claims(token); $("who").textContent = c.name || c.email || ""; }
 function logout(msg) { token = null; store.set(null); $("app").hidden = true; $("auth").hidden = false; $("pw").value = ""; setMode("login", msg); }
 $("logout").onclick = () => logout("Logged out.");
 
@@ -405,9 +286,6 @@ async function api(path, options = {}) {
   if (!res.ok) throw new Error(data.error || data.message || "Request failed (" + res.status + ")");
   return data;
 }
-const fmtSize = (b) => (b == null ? "-" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(1) + " MB");
-
-// open in a new tab, or download
 async function openDoc(id, download) {
   const w = download ? null : window.open("", "_blank");
   try {
@@ -415,76 +293,78 @@ async function openDoc(id, download) {
     if (download) location.href = d.url; else w.location = d.url;
   } catch (e) { if (w) w.close(); alert(e.message); }
 }
+// the 4 buttons used in search results and in My documents
+function fileButtons(id, withDelete, onDeleted) {
+  const o = make("button", "Open", "sm"), dl = make("button", "Download", "sm"), sh = make("button", "Share", "sm");
+  o.onclick = () => openDoc(id, false); dl.onclick = () => openDoc(id, true); sh.onclick = () => openShare(id);
+  const list = [o, dl, sh];
+  if (withDelete) {
+    const del = make("button", "Delete", "sm del");
+    del.onclick = async () => {
+      if (!confirm("Delete this file and its search entries?")) return;
+      try { await api("/documents/" + encodeURIComponent(id), { method: "DELETE" }); onDeleted(); }
+      catch (e) { alert(e.message); }
+    };
+    list.push(del);
+  }
+  return list;
+}
 
 // ---------- tabs ----------
+const TABS = ["search", "upload", "docs", "profile"];
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b));
-  ["search", "upload", "docs", "profile"].forEach((s) => ($(s).hidden = s !== b.dataset.tab));
+  TABS.forEach((s) => ($(s).hidden = s !== b.dataset.tab));
   if (b.dataset.tab === "docs") loadDocs();
   if (b.dataset.tab === "profile") loadProfile();
 });
 
-// ---------- search (text goes in with textContent, never innerHTML) ----------
+// ---------- search: filters + highlighted snippets (text via textContent, never innerHTML) ----------
 let qWords = [], lastResults = [];
 function highlight(text, words) {
   const frag = document.createDocumentFragment();
   if (!words.length) { frag.append(text); return frag; }
-  const re = new RegExp("(" + words.join("|") + ")", "gi");
-  text.split(re).forEach((part, i) => {
-    if (i % 2 === 1) { const m = document.createElement("mark"); m.textContent = part; frag.append(m); }
-    else frag.append(part);
+  text.split(new RegExp("(" + words.join("|") + ")", "gi")).forEach((part, i) => {
+    if (i % 2) { const m = document.createElement("mark"); m.textContent = part; frag.append(m); } else frag.append(part);
   });
   return frag;
 }
-const pick = (id, fallback) => ($(id) ? $(id).value : fallback);
 function renderResults() {
-  const type = pick("fType", "all"), days = pick("fDate", "all"), sort = pick("fSort", "best");
+  const type = $("fType").value, days = $("fDate").value, sort = $("fSort").value;
   let list = lastResults.filter((r) => type === "all" || r.file_name.toLowerCase().endsWith("." + type));
-  if (days !== "all") {
-    const cut = Date.now() / 1000 - Number(days) * 86400;
-    list = list.filter((r) => Number(r.upload_time) >= cut);
-  }
-  if (sort === "new") list.sort((a, b) => Number(b.upload_time) - Number(a.upload_time));
-  else if (sort === "old") list.sort((a, b) => Number(a.upload_time) - Number(b.upload_time));
-  else if (sort === "big") list.sort((a, b) => Number(b.size || 0) - Number(a.size || 0));
-  else list.sort((a, b) => b.score - a.score);
+  if (days !== "all") { const cut = Date.now() / 1000 - Number(days) * 86400; list = list.filter((r) => Number(r.upload_time) >= cut); }
+  const by = { new: (a, b) => Number(b.upload_time) - Number(a.upload_time), old: (a, b) => Number(a.upload_time) - Number(b.upload_time),
+               big: (a, b) => Number(b.size || 0) - Number(a.size || 0), best: (a, b) => b.score - a.score };
+  list.sort(by[sort]);
   $("results").replaceChildren();
   if (!lastResults.length) return;
   say("searchMsg", list.length ? list.length + " of " + lastResults.length + " document(s) shown." : "No results match these filters. Try changing them.");
   list.forEach((r) => {
-    const card = make("div", "", "hit"), top = make("div", "", "hit-top"), acts = make("div", "", "acts");
-    const o = make("button", "Open", "sm"), dl = make("button", "Download", "sm");
-    o.onclick = () => openDoc(r.doc_id, false); dl.onclick = () => openDoc(r.doc_id, true);
+    const card = make("div", "", "hit"), top = make("div", "", "hit-top"), acts = make("div", "", "acts"), sn = document.createElement("p");
     top.append(make("b", r.file_name), make("span", r.score + " match" + (r.score == 1 ? "" : "es"), "badge"));
-    const meta = make("small", fmtSize(r.size) + "  ·  " + (r.upload_time ? new Date(r.upload_time * 1000).toLocaleDateString() : "-"));
-    meta.style.color = "var(--mute)";
-    const sn = document.createElement("p");
+    const meta = make("small", fmtSize(r.size) + "  ·  " + fmtDate(r.upload_time)); meta.style.color = "var(--mute)";
     (r.snippets && r.snippets.length ? r.snippets : [r.snippet]).slice(0, 2).forEach((t, i) => {
-      if (i) sn.append(document.createElement("br"));
-      sn.append("... ", highlight(t, qWords), " ...");
+      if (i) sn.append(document.createElement("br")); sn.append("... ", highlight(t, qWords), " ...");
     });
-    acts.append(o, dl);
-    card.append(top, meta, sn, acts);
-    $("results").append(card);
+    acts.append(...fileButtons(r.doc_id, false));
+    card.append(top, meta, sn, acts); $("results").append(card);
   });
 }
 async function search() {
   const q = $("q").value.trim();
   $("results").replaceChildren(); lastResults = [];
   if (!q) return say("searchMsg", "Type one or more words.", true);
-  say("searchMsg", "Searching...");
-  $("searchBtn").disabled = true;
+  say("searchMsg", "Searching..."); $("searchBtn").disabled = true;
   try {
     const d = await api("/search?q=" + encodeURIComponent(q));
     if (!d.results.length) return say("searchMsg", d.note || "None of your documents contain all those words.");
-    qWords = q.toLowerCase().match(/[a-z0-9]+/g) || [];
-    lastResults = d.results; renderResults();
+    qWords = q.toLowerCase().match(/[a-z0-9]+/g) || []; lastResults = d.results; renderResults();
   } catch (e) { say("searchMsg", e.message, true); }
   finally { $("searchBtn").disabled = false; }
 }
-["fType", "fDate", "fSort"].forEach((id) => { if ($(id)) $(id).onchange = renderResults; });
 $("searchBtn").onclick = search;
 $("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
+["fType", "fDate", "fSort"].forEach((id) => ($(id).onchange = renderResults));
 
 // ---------- upload ----------
 const showChosen = () => { const f = $("file").files[0]; $("chosen").textContent = f ? f.name + " (" + fmtSize(f.size) + ")" : ""; };
@@ -492,7 +372,6 @@ $("file").onchange = showChosen;
 ["dragenter", "dragover"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
 ["dragleave", "drop"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
 $("drop").addEventListener("drop", (e) => { if (e.dataTransfer.files.length) { $("file").files = e.dataTransfer.files; showChosen(); } });
-
 $("uploadBtn").onclick = async () => {
   const f = $("file").files[0];
   if (!f) return say("uploadMsg", "Choose a file first.", true);
@@ -505,13 +384,13 @@ $("uploadBtn").onclick = async () => {
     say("uploadMsg", "Uploading...");
     const put = await fetch(link.upload_url, { method: "PUT", headers: { "Content-Type": link.content_type }, body: f });
     if (!put.ok) throw new Error("Upload to storage failed (" + put.status + ")");
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 100; i++) {          // up to ~3 minutes (scanned PDFs take longer)
       await sleep(2000);
       const { documents } = await api("/documents");
       const d = documents.find((x) => x.doc_id === link.doc_id);
       if (d && d.status === "indexed") return say("uploadMsg", "Done: " + (d.unique_words || 0) + " unique words indexed. You can search now.");
       if (d && d.status === "failed") return say("uploadMsg", "Could not index: " + (d.error || "unknown error"), true);
-      say("uploadMsg", "Processing (" + (d ? d.status : "waiting") + ")...");
+      say("uploadMsg", d && d.status === "ocr" ? "Reading the scanned pages (OCR)..." : "Processing (" + (d ? d.status : "waiting") + ")...");
     }
     say("uploadMsg", "Still processing. Check My documents in a minute.");
   } catch (e) { say("uploadMsg", e.message, true); }
@@ -528,30 +407,21 @@ async function loadDocs() {
     body.replaceChildren(); $("docsTable").hidden = !documents.length;
     say("docsMsg", documents.length ? "" : "No documents yet. Open the Upload tab to add your first file.");
     documents.forEach((d) => {
+      const act = document.createElement("td"); act.className = "acts"; act.dataset.label = "";
+      act.append(...fileButtons(d.doc_id, true, loadDocs));
       const tr = document.createElement("tr");
-      const o = make("button", "Open", "sm"), dl = make("button", "Download", "sm"), del = make("button", "Delete", "sm del");
-      o.onclick = () => openDoc(d.doc_id, false); dl.onclick = () => openDoc(d.doc_id, true);
-      del.onclick = async () => {
-        if (!confirm("Delete " + d.file_name + " and its search entries?")) return;
-        try { await api("/documents/" + encodeURIComponent(d.doc_id), { method: "DELETE" }); loadDocs(); }
-        catch (e) { say("docsMsg", e.message, true); }
-      };
-      const actTd = document.createElement("td"); actTd.className = "acts"; actTd.dataset.label = ""; actTd.append(o, dl, del);
-      tr.append(cell("File", document.createTextNode(d.file_name)),
-                cell("Status", make("span", d.status, "pill st-" + d.status)),
-                cell("Size", document.createTextNode(fmtSize(d.size))),
-                cell("Date", document.createTextNode(d.upload_time ? new Date(d.upload_time * 1000).toLocaleDateString() : "-")),
-                cell("Owner", document.createTextNode(d.owner_name ||d.owner_email || "-")),
-                actTd);
+      tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status, "pill st-" + d.status)),
+        cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))),
+        cell("Owner", document.createTextNode(d.owner_name || d.owner_email || "-")), act);
       body.append(tr);
     });
   } catch (e) { say("docsMsg", e.message, true); }
 }
+
 // ---------- profile + delete account ----------
 async function loadProfile() {
   const c = claims(token);
-  $("pName").textContent = c.name || "(not set)";
-  $("pEmail").textContent = c.email || "-";
+  $("pName").textContent = c.name || "(not set)"; $("pEmail").textContent = c.email || "-";
   try {
     const { documents } = await api("/documents");
     $("pDocs").textContent = documents.length;
@@ -564,12 +434,50 @@ $("delAccount").onclick = async () => {
   if ($("delConfirm").value.trim().toLowerCase() !== email.toLowerCase()) return say("delMsg", "Type your email exactly to confirm.", true);
   if (!confirm("Delete your account and ALL your documents? This cannot be undone.")) return;
   $("delAccount").disabled = true; say("delMsg", "Deleting your data...");
-  try {
-    await api("/account?confirm=DELETE", { method: "DELETE" });
-    $("delConfirm").value = ""; logout("Your account and all your data were deleted.");
-  } catch (e) { say("delMsg", e.message, true); }
+  try { await api("/account?confirm=DELETE", { method: "DELETE" }); $("delConfirm").value = ""; logout("Your account and all your data were deleted."); }
+  catch (e) { say("delMsg", e.message, true); }
   finally { $("delAccount").disabled = false; }
 };
+
+// ---------- share: link, WhatsApp / Facebook / Email, or the file itself ----------
+let shareId = null;
+function openShare(id) {
+  shareId = id; $("shareUrl").value = ""; say("shareMsg", "");
+  $("shareApps").hidden = true; $("shareHint").hidden = true; $("shareDlg").showModal();
+}
+$("shareMake").onclick = async () => {
+  say("shareMsg", "Creating link...");
+  try {
+    const d = await api("/documents/" + encodeURIComponent(shareId) + "/share?minutes=" + $("shareMin").value);
+    $("shareUrl").value = d.url; $("shareApps").hidden = false; $("shareHint").hidden = false;
+    say("shareMsg", "Link ready. It stops working in " + d.expires_in_minutes + " minutes.");
+  } catch (e) { say("shareMsg", e.message, true); }
+};
+$("shareCopy").onclick = async () => {
+  if (!$("shareUrl").value) return;
+  try { await navigator.clipboard.writeText($("shareUrl").value); say("shareMsg", "Copied."); }
+  catch (e) { $("shareUrl").select(); say("shareMsg", "Press Ctrl + C to copy."); }
+};
+$("shareClose").onclick = () => $("shareDlg").close();
+const shareText = () => encodeURIComponent("Here is a file I am sharing with you: " + $("shareUrl").value);
+$("shWa").onclick = () => window.open("https://wa.me/?text=" + shareText(), "_blank");
+$("shFb").onclick = () => window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent($("shareUrl").value), "_blank");
+$("shMail").onclick = () => { location.href = "mailto:?subject=" + encodeURIComponent("A file for you") + "&body=" + shareText(); };
+$("shareFile").onclick = async () => {
+  say("shareMsg", "Preparing the file...");
+  try {
+    const d = await api("/documents/" + encodeURIComponent(shareId) + "/open");
+    const res = await fetch(d.url);
+    if (!res.ok) throw new Error("Could not read the file (" + res.status + ")");
+    const blob = await res.blob(), file = new File([blob], d.file_name || "document", { type: blob.type || "application/octet-stream" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); say("shareMsg", "Shared."); }
+    else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+      say("shareMsg", "This browser cannot send files directly. The file was saved. Attach it in WhatsApp or email.");
+    }
+  } catch (e) { if (e.name !== "AbortError") say("shareMsg", e.message, true); }
+};
+
 if (token && claims(token).exp * 1000 > Date.now()) showApp(); else logout();
 </script>
 </body>
