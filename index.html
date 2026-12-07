@@ -11,8 +11,10 @@
   --line:#e3e8ef; --line-2:#eef1f5; --bg:#f5f7fa; --card:#ffffff; --card-2:#fbfcfe;
   --primary:#0e7490; --primary-dark:#0a5b73; --primary-soft:#e0f2f7; --primary-ring:#67c3d6;
   --deep:#0b1220; --deep-2:#111c30;
-  --bad:#c0392b; --bad-soft:#fdecea; --ok:#1e7d3a; --ok-soft:#e6f4ea;
-  --warn:#8a5a00; --warn-soft:#fff4e0;
+  --bad:#c0392b; --bad-soft:#fdecea; --bad-line:#f2c4be; --bad-ink:#8f1e17;
+  --ok:#1e7d3a; --ok-soft:#e6f4ea; --ok-line:#bfe1c8; --ok-ink:#145a28;
+  --info:#1d4ed8; --info-soft:#e8f0fe; --info-line:#c3d3fb; --info-ink:#1e3a8a;
+  --warn:#8a5a00; --warn-soft:#fff4e0; --warn-line:#f0dcae; --warn-ink:#6b4500;
   --blue:#2563eb; --blue-soft:#e8f0fe;
   --green:#1e7d3a; --green-soft:#e6f4ea;
   --violet:#6d28d9; --violet-soft:#f0e9fd;
@@ -52,7 +54,36 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .sm.del{color:var(--bad);border-color:#e6b8b3}.sm.del:hover{background:var(--bad-soft);border-color:var(--bad)}
 .link{border:0;background:none;color:var(--primary);font-weight:600;padding:4px 0;text-align:left;border-radius:6px}
 .link:hover{text-decoration:underline;color:var(--primary-dark)}
-.msg{min-height:1.4em;font-size:.93rem;color:var(--mute)}.msg.err{color:var(--bad);font-weight:600}
+
+/* ---------- Message boxes: styled colored alert, replaces plain text ---------- */
+.msg{display:none}
+.msg.show{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);
+  font-size:.92rem;line-height:1.45;border:1px solid var(--info-line);background:var(--info-soft);color:var(--info-ink)}
+.msg.show::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat,
+           radial-gradient(circle,currentColor 60%,transparent 62%);
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat;}
+.msg.show.err{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad-ink);font-weight:600}
+.msg.show.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-ink)}
+.msg.show.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)}
+
+/* Floating toast (used for global errors like wrong password / already exists) */
+#toasts{position:fixed;top:16px;right:16px;display:grid;gap:10px;z-index:100;max-width:min(92vw,420px)}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;font-size:.92rem;line-height:1.45;
+  border:1px solid var(--info-line);background:var(--info-soft);color:var(--info-ink);box-shadow:var(--shadow-2);
+  animation:toastIn .18s ease-out}
+.toast.err{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad-ink);font-weight:600}
+.toast.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-ink)}
+.toast.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)}
+.toast .tico{flex:none;width:20px;height:20px;border-radius:50%;background:currentColor;opacity:.9;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat}
+.toast.ok .tico{background:var(--ok)}
+.toast .tclose{margin-left:auto;border:0;background:none;color:inherit;font-size:1.1rem;line-height:1;padding:0 4px;opacity:.7}
+.toast .tclose:hover{opacity:1}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
 .auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
 .brand{position:relative;overflow:hidden;color:#e9f0f5;padding:44px 52px;display:flex;flex-direction:column;
   background:radial-gradient(1200px 500px at 90% -10%,rgba(14,116,144,.45),transparent 60%),
@@ -69,6 +100,7 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .box{width:100%;max-width:400px;display:grid;gap:16px;background:var(--card);padding:32px 28px;border-radius:var(--radius-lg);
   border:1px solid var(--line);box-shadow:var(--shadow-2)}
 .box h2{font-size:1.55rem}.box .hint{color:var(--mute);margin-top:-8px}
+
 .bar{background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
   border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .bar-in{max-width:1040px;margin:0 auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -94,13 +126,17 @@ nav button[aria-selected=true]{color:var(--primary-dark);border-bottom-color:var
 .badge{font-size:.78rem;font-weight:600;color:var(--primary-dark);background:var(--primary-soft);border-radius:999px;padding:3px 10px;letter-spacing:.01em}
 .hit p{margin:10px 0 14px;color:#34424f;font-size:.95rem;word-break:break-word}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-block;font-size:.76rem;background:var(--primary-soft);color:var(--primary-dark);border-radius:999px;padding:2px 10px;margin:0 4px 4px 0;font-weight:600}
 mark{background:#fff0b3;color:inherit;padding:0 2px;border-radius:3px;box-shadow:inset 0 -1px 0 #f0d878}
+
 .drop{display:block;border:2px dashed #c3cddb;border-radius:var(--radius-lg);background:var(--card);padding:38px 22px;text-align:center;cursor:pointer;
   transition:border-color .15s,background .15s,box-shadow .15s}
 .drop:hover,.drop.over{border-color:var(--primary);background:var(--primary-soft);box-shadow:var(--shadow-1)}
 .drop svg{margin:0 auto 10px;display:block}.drop strong{display:block;font-size:1.02rem}.drop span{color:var(--mute);font-size:.9rem}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
-.chosen{margin:12px 0;font-weight:600;word-break:break-word}.upbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.chosen{margin:12px 0;font-weight:600;word-break:break-word}.upbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#upList{display:grid;gap:8px;margin-top:10px}
+
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1)}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;padding:12px 16px;background:var(--card-2);color:var(--mute);font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line)}
@@ -111,6 +147,7 @@ td:first-child{word-break:break-word;min-width:180px;font-weight:600}
 td.acts{white-space:nowrap;text-align:right}
 .pill{display:inline-block;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);letter-spacing:.01em}
 .pill.st-indexed{background:var(--ok-soft);color:var(--ok)}.pill.st-failed{background:var(--bad-soft);color:var(--bad)}
+
 .prof{display:grid;gap:16px;max-width:600px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-1)}
 .stat b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
@@ -118,12 +155,14 @@ td.acts{white-space:nowrap;text-align:right}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .danger{border:1px solid #e6b8b3;background:linear-gradient(180deg,#fff8f7,var(--bad-soft));border-radius:var(--radius);padding:18px 20px;display:grid;gap:10px}
 .danger h3{color:var(--bad);font-size:1.05rem}
+
 dialog{border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;width:92%;max-width:540px;color:var(--ink);
   box-shadow:var(--shadow-3);background:var(--card)}
 dialog::backdrop{background:rgba(11,18,32,.55);backdrop-filter:blur(4px)}
 dialog label{display:grid;gap:6px;font-weight:600;margin:14px 0}
 dialog .row{margin-top:14px;flex-wrap:wrap}
 dialog h3{margin-bottom:6px;font-size:1.15rem}
+
 /* Icon buttons */
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:9px;
   border:1px solid transparent;background:transparent;color:var(--mute);transition:background .15s,color .15s,transform .12s,box-shadow .15s}
@@ -136,12 +175,15 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
 .ibtn.ib-share{color:var(--violet);background:var(--violet-soft)}
 .ibtn.ib-del{color:var(--bad);background:var(--bad-soft)}
 .ibtn.ib-view{color:var(--primary-dark);background:var(--primary-soft)}
+.ibtn.ib-tag{color:#8a5a00;background:var(--warn-soft)}
 .ibtn:hover.ib-open{background:#d7e4fc}
 .ibtn:hover.ib-dl{background:#d7ecd9}
 .ibtn:hover.ib-share{background:#e3d6fb}
 .ibtn:hover.ib-del{background:#fbd9d6}
 .ibtn:hover.ib-view{background:#d0eaea}
+.ibtn:hover.ib-tag{background:#f7e6c4}
 .acts .ibtn + .ibtn{margin-left:2px}
+
 @media(max-width:900px){.auth{grid-template-columns:1fr;min-height:0}
   .brand{padding:28px 24px}.brand h1{font-size:1.7rem}.brand p,.points{display:none}
   .panel{align-items:flex-start;padding:24px 18px 40px}.box{padding:26px 22px}}
@@ -160,10 +202,13 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
   td:first-child{min-width:0}
   td.acts{border-bottom:0;padding-top:12px;justify-content:flex-start;flex-wrap:wrap;white-space:normal}
   td.acts::before{content:none}td.acts .ibtn{flex:0 0 auto}
+  #toasts{left:12px;right:12px;top:12px;max-width:none}
 }
 </style>
 </head>
 <body>
+
+<!-- SVG symbols: brand + check + action icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="lg" viewBox="0 0 40 40">
     <defs>
@@ -187,7 +232,11 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
   <symbol id="ic-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></symbol>
   <symbol id="ic-del" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/><path d="M10 11v6M14 11v6"/></symbol>
   <symbol id="ic-view" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/></symbol>
+  <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
 </svg>
+
+<!-- Floating toast host -->
+<div id="toasts" aria-live="polite"></div>
 
 <main id="auth" class="auth">
   <aside class="brand">
@@ -237,8 +286,10 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
       <p class="section-sub">Results contain all the words you type, best match first.</p>
       <div class="row"><input id="q" type="text" placeholder="Words in a file or in its name" maxlength="200" aria-label="Search words"><button class="go" id="searchBtn">Search</button></div>
       <div class="filters">
-        <label>File type<select id="fType"><option value="all">All types</option><option value="pdf">PDF</option><option value="docx">DOCX</option><option value="txt">TXT</option></select></label>
+        <label>File type<select id="fType"><option value="all">All types</option><option value="pdf">PDF</option><option value="docx">DOCX</option><option value="txt">TXT</option><option value="image">Images</option></select></label>
         <label>Uploaded<select id="fDate"><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last year</option></select></label>
+        <label>Size<select id="fSize"><option value="all">Any size</option><option value="small">Under 100 KB</option><option value="mid">100 KB to 1 MB</option><option value="big">Over 1 MB</option></select></label>
+        <label>Category<select id="fCat"><option value="all">All categories</option><option>General</option><option>Invoice</option><option>Resume</option><option>Report</option><option>Notes</option><option>Other</option></select></label>
         <label>Sort by<select id="fSort"><option value="best">Best match</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option></select></label>
         <label style="display:flex;align-items:center;gap:6px;margin-top:18px"><input type="checkbox" id="fFuzzy" checked style="width:auto"> Typo tolerant</label>
       </div>
@@ -252,10 +303,11 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
       <p class="section-sub">PDF, DOCX or TXT, up to 10 MB. Scanned PDFs are read with OCR. It becomes searchable once indexing finishes.</p>
       <label class="drop" id="drop">
         <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 27V11m0 0l-7 7m7-7l7 7" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 28v3a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-3" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <strong>Choose a file or drop it here</strong><span>.txt, .pdf or .docx</span>
-        <input id="file" type="file" accept=".txt,.pdf,.docx">
+        <strong>Choose files or drop them here</strong><span>.txt, .pdf, .docx, .png or .jpg</span>
+        <input id="file" type="file" multiple accept=".txt,.pdf,.docx,.png,.jpg,.jpeg">
       </label>
       <div class="chosen" id="chosen"></div>
+      <div id="upList"></div>
       <div class="upbar"><button class="go" id="uploadBtn">Upload</button><div class="msg" id="uploadMsg" role="status" aria-live="polite"></div></div>
     </div>
 
@@ -263,12 +315,15 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
       <h2 class="section-title">My documents</h2>
       <p class="section-sub">Files you have uploaded and their indexing status.</p>
       <div class="msg" id="docsMsg" role="status" aria-live="polite"></div>
-      <div class="scroll"><table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th>Owner</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th>Owner</th><th>Category</th><th></th></tr></thead><tbody></tbody></table></div>
     </div>
 
     <div id="admin" hidden>
       <h2 class="section-title">Admin</h2>
       <p class="section-sub">All users and what they use. Only admins can see this tab.</p>
+      <div class="stats" id="admStats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:18px"></div>
+      <h3 style="margin:0 0 8px">Popular searches</h3>
+      <div id="admTop" style="margin-bottom:22px"></div>
       <div class="msg" id="admMsg" role="status" aria-live="polite"></div>
       <div class="scroll"><table id="admUsers" hidden><thead><tr><th>Username</th><th>Email</th><th>Documents</th><th>Storage</th><th>Joined</th><th></th></tr></thead><tbody></tbody></table></div>
       <h3 id="admFilesTitle" style="margin:22px 0 10px" hidden></h3>
@@ -308,6 +363,20 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
   <div class="msg" id="shareMsg" role="status" aria-live="polite"></div>
 </dialog>
 
+<dialog id="prevDlg" style="max-width:900px">
+  <div class="row" style="justify-content:space-between;align-items:center"><h3 id="prevTitle"></h3><button class="sm" id="prevClose">Close</button></div>
+  <div id="prevBody"></div>
+</dialog>
+
+<dialog id="tagDlg">
+  <h3>Category and tags</h3>
+  <p class="section-sub">Group your file so it is easy to find later.</p>
+  <label>Category<select id="tagCat"><option>General</option><option>Invoice</option><option>Resume</option><option>Report</option><option>Notes</option><option>Other</option></select></label>
+  <label>Tags (separate with commas)<input id="tagList" type="text" placeholder="e.g. tax, 2026, urgent"></label>
+  <div class="row"><button class="go" id="tagSave">Save</button><button class="sm" id="tagClose">Cancel</button></div>
+  <div class="msg" id="tagMsg" role="status" aria-live="polite"></div>
+</dialog>
+
 <script>
 // ===== CHANGE THESE THREE LINES =====
 const API = "https://6gz3t4cmw7.execute-api.ap-southeast-2.amazonaws.com";
@@ -317,7 +386,34 @@ const CLIENT_ID = "pgk61ehiajn7n21klhjmbgeq4";
 const MAX_MB = 10;
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const say = (id, t, bad) => { $(id).textContent = t; $(id).className = "msg" + (bad ? " err" : ""); };
+
+/* ---------- Toast + inline message helpers ---------- */
+function toast(text, type) {
+  const host = $("toasts");
+  const box = document.createElement("div");
+  box.className = "toast" + (type ? " " + type : "");
+  box.setAttribute("role", type === "err" ? "alert" : "status");
+  const ico = document.createElement("span"); ico.className = "tico"; ico.setAttribute("aria-hidden", "true");
+  const span = document.createElement("span"); span.textContent = text;
+  const close = document.createElement("button"); close.className = "tclose"; close.type = "button";
+  close.setAttribute("aria-label", "Dismiss"); close.textContent = "×";
+  close.onclick = () => box.remove();
+  box.append(ico, span, close);
+  host.append(box);
+  setTimeout(() => { box.style.transition = "opacity .2s"; box.style.opacity = "0"; setTimeout(() => box.remove(), 200); }, 6000);
+}
+/* Replace native alert() so all popups are colored boxes instead of browser alerts */
+window.alert = (text) => toast(String(text), "err");
+
+/* say(id, text, bad): renders a colored inline alert box */
+function say(id, text, bad, kind) {
+  const el = $(id);
+  el.textContent = text || "";
+  if (!text) { el.className = "msg"; return; }
+  const type = bad ? "err" : (kind || "");
+  el.className = "msg show" + (type ? " " + type : "");
+}
+
 const make = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 const store = { get() { try { return sessionStorage.getItem("cds"); } catch (e) { return null; } },
                 set(v) { try { v ? sessionStorage.setItem("cds", v) : sessionStorage.removeItem("cds"); } catch (e) {} } };
@@ -362,7 +458,7 @@ $("togglePw").onclick = () => {
 };
 ["email", "uname", "pw", "code"].forEach((id) => $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") $("authBtn").click(); }));
 $("resend").onclick = async () => {
-  try { await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: $("email").value.trim().toLowerCase() }); say("authMsg", "Code sent again."); }
+  try { await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: $("email").value.trim().toLowerCase() }); say("authMsg", "Code sent again.", false, "ok"); }
   catch (e) { say("authMsg", e.message, true); }
 };
 $("authBtn").onclick = async () => {
@@ -375,6 +471,7 @@ $("authBtn").onclick = async () => {
     } else if (mode === "reset") {
       await cognito("ConfirmForgotPassword", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim(), Password: pw });
       $("code").value = ""; $("pw").value = ""; setMode("login", "Password changed. You can log in now.");
+      toast("Password changed. You can log in now.", "ok");
     } else if (mode === "signup") {
       const uname = $("uname").value.trim();
       if (!/^[A-Za-z0-9 ._-]{3,30}$/.test(uname)) throw new Error("Username must be 3 to 30 characters (letters, numbers, space, . _ -).");
@@ -383,6 +480,7 @@ $("authBtn").onclick = async () => {
     } else if (mode === "confirm") {
       await cognito("ConfirmSignUp", { ClientId: CLIENT_ID, Username: email, ConfirmationCode: $("code").value.trim() });
       $("code").value = ""; setMode("login", "Email verified. You can log in now.");
+      toast("Email verified. You can log in now.", "ok");
     } else {
       const r = await cognito("InitiateAuth", { AuthFlow: "USER_PASSWORD_AUTH", ClientId: CLIENT_ID, AuthParameters: { USERNAME: email, PASSWORD: pw } });
       if (!r.AuthenticationResult) throw new Error("Extra sign-in step required");
@@ -392,8 +490,14 @@ $("authBtn").onclick = async () => {
     if (/UserNotConfirmed/.test(e.type)) setMode("confirm", "Please verify your email first.");
     else if (mode === "signup" && /UsernameExists/.test(e.type)) {
       try { await cognito("ResendConfirmationCode", { ClientId: CLIENT_ID, Username: email }); setMode("confirm", "This email is registered but not verified yet. We sent you a new code."); }
-      catch (e2) { say("authMsg", "This email already has an account. Please log in.", true); }
-    } else say("authMsg", e.message, true);
+      catch (e2) { say("authMsg", "This email already has an account. Please log in.", true); toast("This email already has an account. Please log in.", "err"); }
+    } else if (mode === "login" && /NotAuthorizedException/.test(e.type)) {
+      say("authMsg", "Wrong email or password. Please try again.", true);
+      toast("Wrong email or password. Please try again.", "err");
+    } else {
+      say("authMsg", e.message, true);
+      toast(e.message, "err");
+    }
   } finally { $("authBtn").disabled = false; }
 };
 function isAdmin() { return (claims(token)["cognito:groups"] || []).includes("admin"); }
@@ -413,8 +517,10 @@ async function openDoc(id, download) {
   try {
     const d = await api("/documents/" + encodeURIComponent(id) + "/open" + (download ? "?download=1" : ""));
     if (download) location.href = d.url; else w.location = d.url;
-  } catch (e) { if (w) w.close(); alert(e.message); }
+  } catch (e) { if (w) w.close(); toast(e.message, "err"); }
 }
+
+/* Icon button builder */
 function iconBtn(iconId, label, cls) {
   const b = document.createElement("button");
   b.type = "button";
@@ -429,20 +535,23 @@ function iconBtn(iconId, label, cls) {
   b.append(svg);
   return b;
 }
+
 function fileButtons(id, withDelete, onDeleted) {
+  const pv = iconBtn("ic-view",  "Preview",  "ib-view");
   const o  = iconBtn("ic-open",  "Open",     "ib-open");
   const dl = iconBtn("ic-dl",    "Download", "ib-dl");
   const sh = iconBtn("ic-share", "Share",    "ib-share");
+  pv.onclick = () => previewDoc(id);
   o.onclick = () => openDoc(id, false);
   dl.onclick = () => openDoc(id, true);
   sh.onclick = () => openShare(id);
-  const list = [o, dl, sh];
+  const list = [pv, o, dl, sh];
   if (withDelete) {
     const del = iconBtn("ic-del", "Delete", "ib-del");
     del.onclick = async () => {
       if (!confirm("Delete this file and its search entries?")) return;
       try { await api("/documents/" + encodeURIComponent(id), { method: "DELETE" }); onDeleted(); }
-      catch (e) { alert(e.message); }
+      catch (e) { toast(e.message, "err"); }
     };
     list.push(del);
   }
@@ -468,15 +577,18 @@ function highlight(text, words) {
   return frag;
 }
 function renderResults() {
-  const type = $("fType").value, days = $("fDate").value, sort = $("fSort").value;
-  let list = lastResults.filter((r) => type === "all" || r.file_name.toLowerCase().endsWith("." + type));
+  const type = $("fType").value, days = $("fDate").value, sort = $("fSort").value, size = $("fSize").value, cat = $("fCat").value;
+  const sz = { small: [0, 102400], mid: [102400, 1048576], big: [1048576, Infinity] }[size];
+  let list = lastResults.filter((r) => (type === "all" || (type === "image" ? /\.(png|jpe?g)$/i.test(r.file_name) : r.file_name.toLowerCase().endsWith("." + type)))
+    && (cat === "all" || (r.category || "General") === cat)
+    && (!sz || (Number(r.size) >= sz[0] && Number(r.size) < sz[1])));
   if (days !== "all") { const cut = Date.now() / 1000 - Number(days) * 86400; list = list.filter((r) => Number(r.upload_time) >= cut); }
   const by = { new: (a, b) => Number(b.upload_time) - Number(a.upload_time), old: (a, b) => Number(a.upload_time) - Number(b.upload_time),
                big: (a, b) => Number(b.size || 0) - Number(a.size || 0), best: (a, b) => b.score - a.score };
   list.sort(by[sort]);
   $("results").replaceChildren();
   if (!lastResults.length) return;
-  say("searchMsg", list.length ? list.length + " of " + lastResults.length + " document(s) shown." : "No results match these filters. Try changing them.");
+  say("searchMsg", list.length ? list.length + " of " + lastResults.length + " document(s) shown." : "No results match these filters. Try changing them.", !list.length);
   list.forEach((r) => {
     const card = make("div", "", "hit"), top = make("div", "", "hit-top"), acts = make("div", "", "acts"), sn = document.createElement("p");
     top.append(make("b", r.file_name), make("span", "Relevance " + Number(r.score).toFixed(1), "badge"));
@@ -485,7 +597,8 @@ function renderResults() {
       if (i) sn.append(document.createElement("br")); sn.append("... ", highlight(t, qWords), " ...");
     });
     acts.append(...fileButtons(r.doc_id, false));
-    card.append(top, meta, sn, acts); $("results").append(card);
+    const chips = document.createElement("div"); chips.append(make("span", r.category || "General", "chip"), ...(r.tags || []).map((t) => make("span", "#" + t, "chip")));
+    card.append(top, meta, chips, sn, acts); $("results").append(card);
   });
 }
 async function search() {
@@ -495,45 +608,61 @@ async function search() {
   say("searchMsg", "Searching..."); $("searchBtn").disabled = true; $("fuzzyNote").textContent = "";
   try {
     const d = await api("/search?q=" + encodeURIComponent(q) + "&fuzzy=" + ($("fFuzzy").checked ? 1 : 0));
-    if (!d.results.length) return say("searchMsg", d.note || "None of your documents contain all those words.");
+    if (!d.results.length) return say("searchMsg", d.note || "None of your documents contain all those words.", true);
     qWords = d.variants || q.toLowerCase().match(/[a-z0-9]+/g) || []; $("fuzzyNote").textContent = d.note_fuzzy || ""; lastResults = d.results; renderResults();
   } catch (e) { say("searchMsg", e.message, true); }
   finally { $("searchBtn").disabled = false; }
 }
 $("searchBtn").onclick = search;
 $("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
-["fType", "fDate", "fSort"].forEach((id) => ($(id).onchange = renderResults));
+["fType", "fDate", "fSize", "fCat", "fSort"].forEach((id) => ($(id).onchange = renderResults));
 
-const showChosen = () => { const f = $("file").files[0]; $("chosen").textContent = f ? f.name + " (" + fmtSize(f.size) + ")" : ""; };
+/* ---------- upload ---------- */
+const MAX_FILES = 20, OK_TYPES = /\.(txt|pdf|docx|png|jpe?g)$/i;
+const showChosen = () => {
+  const fs = [...$("file").files];
+  $("chosen").textContent = fs.length ? fs.length + " file(s) selected: " + fs.map((f) => f.name).join(", ") : "";
+};
 $("file").onchange = showChosen;
 ["dragenter", "dragover"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
 ["dragleave", "drop"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
 $("drop").addEventListener("drop", (e) => { if (e.dataTransfer.files.length) { $("file").files = e.dataTransfer.files; showChosen(); } });
-$("uploadBtn").onclick = async () => {
-  const f = $("file").files[0];
-  if (!f) return say("uploadMsg", "Choose a file first.", true);
-  if (!/\.(txt|pdf|docx)$/i.test(f.name)) return say("uploadMsg", "Only .txt, .pdf and .docx are allowed.", true);
-  if (f.size > MAX_MB * 1048576) return say("uploadMsg", "File is larger than " + MAX_MB + " MB.", true);
-  $("uploadBtn").disabled = true;
+
+async function uploadOne(f, line) {
+  const set = (t, bad, kind) => { line.textContent = f.name + ": " + t; line.className = "msg show" + (bad ? " err" : (kind ? " " + kind : "")); };
+  if (!OK_TYPES.test(f.name)) return set("skipped (only .txt, .pdf, .docx, .png, .jpg)", true);
+  if (f.size > MAX_MB * 1048576) return set("skipped (larger than " + MAX_MB + " MB)", true);
   try {
-    say("uploadMsg", "Getting a secure upload link...");
+    set("getting upload link...");
     const link = await api("/upload-url?file_name=" + encodeURIComponent(f.name) + "&size=" + f.size);
-    say("uploadMsg", "Uploading...");
+    set("uploading...");
     const put = await fetch(link.upload_url, { method: "PUT", headers: { "Content-Type": link.content_type }, body: f });
-    if (!put.ok) throw new Error("Upload to storage failed (" + put.status + ")");
+    if (!put.ok) throw new Error("upload to storage failed (" + put.status + ")");
     for (let i = 0; i < 100; i++) {
       await sleep(2000);
       const { documents } = await api("/documents");
       const d = documents.find((x) => x.doc_id === link.doc_id);
-      if (d && d.status === "indexed") return say("uploadMsg", "Done: " + (d.unique_words || 0) + " unique words indexed. You can search now.");
-      if (d && d.status === "failed") return say("uploadMsg", "Could not index: " + (d.error || "unknown error"), true);
-      say("uploadMsg", d && d.status === "ocr" ? "Reading the scanned pages (OCR)..." : "Processing (" + (d ? d.status : "waiting") + ")...");
+      if (d && d.status === "indexed") return set("done, " + (d.unique_words || 0) + " unique words indexed", false, "ok");
+      if (d && d.status === "failed") return set("could not index: " + (d.error || "unknown error"), true);
+      set(d && d.status === "ocr" ? "reading the scanned pages (OCR)..." : "processing...");
     }
-    say("uploadMsg", "Still processing. Check My documents in a minute.");
-  } catch (e) { say("uploadMsg", e.message, true); }
-  finally { $("uploadBtn").disabled = false; }
+    set("still processing. Check My documents in a minute.");
+  } catch (e) { set(e.message, true); }
+}
+$("uploadBtn").onclick = async () => {
+  const files = [...$("file").files];
+  if (!files.length) return say("uploadMsg", "Choose at least one file first.", true);
+  if (files.length > MAX_FILES) return say("uploadMsg", "Please choose at most " + MAX_FILES + " files at a time.", true);
+  $("uploadBtn").disabled = true; $("upList").replaceChildren(); say("uploadMsg", "Uploading " + files.length + " file(s)...");
+  const lines = files.map(() => { const p = make("div", "", "msg"); $("upList").append(p); return p; });
+  let next = 0;
+  const worker = async () => { while (next < files.length) { const i = next++; await uploadOne(files[i], lines[i]); } };
+  await Promise.all([worker(), worker(), worker()]);
+  say("uploadMsg", "All uploads finished. You can search now.", false, "ok");
+  $("file").value = ""; showChosen(); $("uploadBtn").disabled = false;
 };
 
+/* ---------- my documents ---------- */
 const cell = (label, child, cls) => { const td = document.createElement("td"); td.dataset.label = label; if (cls) td.className = cls; td.append(child); return td; };
 async function loadDocs() {
   const body = $("docsTable").tBodies[0];
@@ -545,15 +674,17 @@ async function loadDocs() {
     documents.forEach((d) => {
       const act = document.createElement("td"); act.className = "acts"; act.dataset.label = "";
       act.append(...fileButtons(d.doc_id, true, loadDocs));
+      const tg = iconBtn("ic-tag", "Category and tags", "ib-tag"); tg.onclick = () => openTags(d); act.append(tg);
       const tr = document.createElement("tr");
       tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status, "pill st-" + d.status)),
         cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))),
-        cell("Owner", document.createTextNode(d.owner_name || d.owner_email || "-")), act);
+        cell("Owner", document.createTextNode(d.owner_name || d.owner_email || "-")), catCell(d), act);
       body.append(tr);
     });
   } catch (e) { say("docsMsg", e.message, true); }
 }
 
+/* ---------- profile + delete account ---------- */
 async function loadProfile() {
   const c = claims(token);
   $("pName").textContent = c.name || "(not set)"; $("pEmail").textContent = c.email || "-"; $("pRole").textContent = isAdmin() ? "Admin" : "User";
@@ -569,11 +700,12 @@ $("delAccount").onclick = async () => {
   if ($("delConfirm").value.trim().toLowerCase() !== email.toLowerCase()) return say("delMsg", "Type your email exactly to confirm.", true);
   if (!confirm("Delete your account and ALL your documents? This cannot be undone.")) return;
   $("delAccount").disabled = true; say("delMsg", "Deleting your data...");
-  try { await api("/account?confirm=DELETE", { method: "DELETE" }); $("delConfirm").value = ""; logout("Your account and all your data were deleted."); }
+  try { await api("/account?confirm=DELETE", { method: "DELETE" }); $("delConfirm").value = ""; logout("Your account and all your data were deleted."); toast("Your account and all your data were deleted.", "ok"); }
   catch (e) { say("delMsg", e.message, true); }
   finally { $("delAccount").disabled = false; }
 };
 
+/* ---------- admin ---------- */
 async function loadAdmin() {
   const body = $("admUsers").tBodies[0];
   say("admMsg", "Loading...");
@@ -581,6 +713,7 @@ async function loadAdmin() {
     const { users } = await api("/admin/users");
     body.replaceChildren(); $("admUsers").hidden = !users.length;
     say("admMsg", users.length + " user(s). Total storage used: " + fmtSize(users.reduce((n, u) => n + u.size, 0)));
+    api("/admin/stats").then((s) => renderStats(users, s)).catch(() => {});
     users.forEach((u) => {
       const view = iconBtn("ic-view", "View files", "ib-view");
       const del  = iconBtn("ic-del",  "Delete user", "ib-del");
@@ -618,6 +751,55 @@ async function viewUserFiles(u) {
   } catch (e) { say("admMsg", e.message, true); }
 }
 
+/* ---------- preview ---------- */
+async function previewDoc(id) {
+  $("prevTitle").textContent = "Loading..."; $("prevBody").replaceChildren(); $("prevDlg").showModal();
+  try {
+    const d = await api("/documents/" + encodeURIComponent(id) + "/open");
+    const ext = (d.file_name.split(".").pop() || "").toLowerCase();
+    $("prevTitle").textContent = d.file_name;
+    if (ext === "pdf" || ext === "txt") {
+      const f = document.createElement("iframe"); f.src = d.url; f.title = d.file_name;
+      f.style.cssText = "width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff"; $("prevBody").append(f);
+    } else if (["png", "jpg", "jpeg"].includes(ext)) {
+      const i = document.createElement("img"); i.src = d.url; i.alt = d.file_name;
+      i.style.cssText = "max-width:100%;max-height:70vh;display:block;margin:0 auto"; $("prevBody").append(i);
+    } else $("prevBody").append(make("p", "Preview is not available for this file type. Use Download.", "section-sub"));
+  } catch (e) { $("prevDlg").close(); toast(e.message, "err"); }
+}
+$("prevClose").onclick = () => { $("prevBody").replaceChildren(); $("prevDlg").close(); };
+
+/* ---------- category and tags ---------- */
+function catCell(d) {
+  const box = document.createElement("span");
+  box.append(make("span", d.category || "General", "chip"), ...(d.tags || []).map((t) => make("span", "#" + t, "chip")));
+  return cell("Category", box);
+}
+let tagDoc = null;
+function openTags(d) { tagDoc = d; $("tagCat").value = d.category || "General"; $("tagList").value = (d.tags || []).join(", "); say("tagMsg", ""); $("tagDlg").showModal(); }
+$("tagSave").onclick = async () => {
+  say("tagMsg", "Saving...");
+  try {
+    await api("/documents/" + encodeURIComponent(tagDoc.doc_id) + "/meta", { method: "PUT",
+      body: JSON.stringify({ category: $("tagCat").value, tags: $("tagList").value.split(",").map((t) => t.trim()).filter(Boolean) }) });
+    $("tagDlg").close(); loadDocs();
+    toast("Category and tags saved.", "ok");
+  } catch (e) { say("tagMsg", e.message, true); }
+};
+$("tagClose").onclick = () => $("tagDlg").close();
+
+/* ---------- admin dashboard ---------- */
+function renderStats(users, s) {
+  const box = $("admStats"), top = $("admTop"); box.replaceChildren(); top.replaceChildren();
+  [[users.length, "Users"], [s.documents, "Documents"], [fmtSize(s.storage), "Storage used"], [s.searches, "Searches"], [s.failed, "Failed uploads"]].forEach(([v, l]) => {
+    const c = document.createElement("div"); c.className = "stat"; c.append(make("b", v), make("span", l)); box.append(c);
+  });
+  if (!s.top_searches.length) top.append(make("p", "No searches recorded yet.", "section-sub"));
+  s.top_searches.forEach((t) => top.append(make("span", t.term + "  (" + t.hits + ")", "chip")));
+  Object.entries(s.by_category).forEach(([c, n]) => top.append(make("span", c + ": " + n + " file(s)", "chip")));
+}
+
+/* ---------- share ---------- */
 let shareId = null;
 function openShare(id) {
   shareId = id; $("shareUrl").value = ""; say("shareMsg", "");
@@ -628,12 +810,12 @@ $("shareMake").onclick = async () => {
   try {
     const d = await api("/documents/" + encodeURIComponent(shareId) + "/share?minutes=" + $("shareMin").value);
     $("shareUrl").value = d.url; $("shareApps").hidden = false; $("shareHint").hidden = false;
-    say("shareMsg", "Link ready. It stops working in " + d.expires_in_minutes + " minutes.");
+    say("shareMsg", "Link ready. It stops working in " + d.expires_in_minutes + " minutes.", false, "ok");
   } catch (e) { say("shareMsg", e.message, true); }
 };
 $("shareCopy").onclick = async () => {
   if (!$("shareUrl").value) return;
-  try { await navigator.clipboard.writeText($("shareUrl").value); say("shareMsg", "Copied."); }
+  try { await navigator.clipboard.writeText($("shareUrl").value); say("shareMsg", "Copied.", false, "ok"); }
   catch (e) { $("shareUrl").select(); say("shareMsg", "Press Ctrl + C to copy."); }
 };
 $("shareClose").onclick = () => $("shareDlg").close();
@@ -648,10 +830,10 @@ $("shareFile").onclick = async () => {
     const res = await fetch(d.url);
     if (!res.ok) throw new Error("Could not read the file (" + res.status + ")");
     const blob = await res.blob(), file = new File([blob], d.file_name || "document", { type: blob.type || "application/octet-stream" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); say("shareMsg", "Shared."); }
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); say("shareMsg", "Shared.", false, "ok"); }
     else {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-      say("shareMsg", "This browser cannot send files directly. The file was saved. Attach it in WhatsApp or email.");
+      say("shareMsg", "This browser cannot send files directly. The file was saved. Attach it in WhatsApp or email.", false, "warn");
     }
   } catch (e) { if (e.name !== "AbortError") say("shareMsg", e.message, true); }
 };
