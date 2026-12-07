@@ -7,20 +7,15 @@
 <title>CloudDocSearch</title>
 <style>
 :root{
-  /* Ink & neutrals */
   --ink:#0b1220; --ink-2:#1c2536; --mute:#5a6877; --mute-2:#7b8794;
   --line:#e3e8ef; --line-2:#eef1f5; --bg:#f5f7fa; --card:#ffffff; --card-2:#fbfcfe;
-  /* Brand */
   --primary:#0e7490; --primary-dark:#0a5b73; --primary-soft:#e0f2f7; --primary-ring:#67c3d6;
   --deep:#0b1220; --deep-2:#111c30;
-  /* Semantic */
   --bad:#c0392b; --bad-soft:#fdecea; --ok:#1e7d3a; --ok-soft:#e6f4ea;
   --warn:#8a5a00; --warn-soft:#fff4e0;
-  /* Action colors */
   --blue:#2563eb; --blue-soft:#e8f0fe;
   --green:#1e7d3a; --green-soft:#e6f4ea;
   --violet:#6d28d9; --violet-soft:#f0e9fd;
-  /* Elevation & radius */
   --radius:12px; --radius-sm:8px; --radius-lg:16px;
   --shadow-1:0 1px 2px rgba(11,18,32,.06),0 1px 3px rgba(11,18,32,.04);
   --shadow-2:0 4px 12px rgba(11,18,32,.08),0 2px 4px rgba(11,18,32,.04);
@@ -35,8 +30,6 @@ h1,h2,h3{letter-spacing:-.02em}
 button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--primary-ring);outline-offset:2px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
-
-/* Fields */
 .field{display:grid;gap:6px}.field label{font-size:.88rem;font-weight:600;color:var(--ink-2)}.help{font-size:.82rem;color:var(--mute)}
 input[type=text],input[type=password],select{width:100%;padding:11px 13px;font:inherit;color:var(--ink);background:var(--card);
   border:1px solid #cfd7e1;border-radius:var(--radius-sm);transition:border-color .15s,box-shadow .15s,background .15s}
@@ -45,8 +38,6 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .pwrow{position:relative}.pwrow input{padding-right:68px}
 .pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--primary);font-size:.85rem;font-weight:600;padding:6px 8px;border-radius:6px}
 .pwrow button:hover{background:var(--primary-soft)}
-
-/* Buttons */
 .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;font-weight:600;color:#fff;
   background:linear-gradient(180deg,var(--primary),var(--primary-dark));border:1px solid var(--primary-dark);border-radius:var(--radius-sm);
   box-shadow:var(--shadow-1);transition:transform .12s,box-shadow .15s,filter .15s}
@@ -62,8 +53,6 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .link{border:0;background:none;color:var(--primary);font-weight:600;padding:4px 0;text-align:left;border-radius:6px}
 .link:hover{text-decoration:underline;color:var(--primary-dark)}
 .msg{min-height:1.4em;font-size:.93rem;color:var(--mute)}.msg.err{color:var(--bad);font-weight:600}
-
-/* Auth layout */
 .auth{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
 .brand{position:relative;overflow:hidden;color:#e9f0f5;padding:44px 52px;display:flex;flex-direction:column;
   background:radial-gradient(1200px 500px at 90% -10%,rgba(14,116,144,.45),transparent 60%),
@@ -80,8 +69,6 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .box{width:100%;max-width:400px;display:grid;gap:16px;background:var(--card);padding:32px 28px;border-radius:var(--radius-lg);
   border:1px solid var(--line);box-shadow:var(--shadow-2)}
 .box h2{font-size:1.55rem}.box .hint{color:var(--mute);margin-top:-8px}
-
-/* App bar */
 .bar{background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);
   border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .bar-in{max-width:1040px;margin:0 auto;padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -89,22 +76,17 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .user{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:.92rem}
 .user b{color:var(--ink);display:inline-block;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .wrap{max-width:1040px;margin:0 auto;padding:26px 22px 64px}
-
-/* Tabs */
 nav{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
 nav button{border:0;background:none;padding:12px 18px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-1px;
   font-weight:500;transition:color .15s,border-color .15s}
 nav button:hover{color:var(--ink-2)}
 nav button[aria-selected=true]{color:var(--primary-dark);border-bottom-color:var(--primary);font-weight:600}
-
-/* Section heads */
 .section-title{font-size:1.3rem;margin-bottom:4px}.section-sub{color:var(--mute);margin-bottom:18px;font-size:.95rem}
 .row{display:flex;gap:10px}.row input{flex:1;min-width:0}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .filters label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--mute);letter-spacing:.02em;text-transform:uppercase}
 .filters select{width:auto}
-
-/* Result cards */
+.filters label[style]{text-transform:none;letter-spacing:0;font-size:.9rem;align-self:flex-end}
 .hit{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:12px 0;
   box-shadow:var(--shadow-1);transition:box-shadow .15s,border-color .15s,transform .15s}
 .hit:hover{box-shadow:var(--shadow-2);border-color:#d7dee7}
@@ -113,16 +95,12 @@ nav button[aria-selected=true]{color:var(--primary-dark);border-bottom-color:var
 .hit p{margin:10px 0 14px;color:#34424f;font-size:.95rem;word-break:break-word}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 mark{background:#fff0b3;color:inherit;padding:0 2px;border-radius:3px;box-shadow:inset 0 -1px 0 #f0d878}
-
-/* Drop zone */
 .drop{display:block;border:2px dashed #c3cddb;border-radius:var(--radius-lg);background:var(--card);padding:38px 22px;text-align:center;cursor:pointer;
   transition:border-color .15s,background .15s,box-shadow .15s}
 .drop:hover,.drop.over{border-color:var(--primary);background:var(--primary-soft);box-shadow:var(--shadow-1)}
 .drop svg{margin:0 auto 10px;display:block}.drop strong{display:block;font-size:1.02rem}.drop span{color:var(--mute);font-size:.9rem}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .chosen{margin:12px 0;font-weight:600;word-break:break-word}.upbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-
-/* Tables */
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1)}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;padding:12px 16px;background:var(--card-2);color:var(--mute);font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line)}
@@ -131,31 +109,22 @@ tbody tr:hover{background:#fafcfe}
 tbody tr:last-child td{border-bottom:0}
 td:first-child{word-break:break-word;min-width:180px;font-weight:600}
 td.acts{white-space:nowrap;text-align:right}
-
-/* Status pills */
 .pill{display:inline-block;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);letter-spacing:.01em}
 .pill.st-indexed{background:var(--ok-soft);color:var(--ok)}.pill.st-failed{background:var(--bad-soft);color:var(--bad)}
-
-/* Profile */
 .prof{display:grid;gap:16px;max-width:600px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-1)}
 .stat b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .stat span{color:var(--mute);font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-
-/* Danger zone */
 .danger{border:1px solid #e6b8b3;background:linear-gradient(180deg,#fff8f7,var(--bad-soft));border-radius:var(--radius);padding:18px 20px;display:grid;gap:10px}
 .danger h3{color:var(--bad);font-size:1.05rem}
-
-/* Dialog */
 dialog{border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px;width:92%;max-width:540px;color:var(--ink);
   box-shadow:var(--shadow-3);background:var(--card)}
 dialog::backdrop{background:rgba(11,18,32,.55);backdrop-filter:blur(4px)}
 dialog label{display:grid;gap:6px;font-weight:600;margin:14px 0}
 dialog .row{margin-top:14px;flex-wrap:wrap}
 dialog h3{margin-bottom:6px;font-size:1.15rem}
-
-/* Icon buttons (Open / Download / Share / Delete / View) */
+/* Icon buttons */
 .ibtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:9px;
   border:1px solid transparent;background:transparent;color:var(--mute);transition:background .15s,color .15s,transform .12s,box-shadow .15s}
 .ibtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -173,8 +142,6 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
 .ibtn:hover.ib-del{background:#fbd9d6}
 .ibtn:hover.ib-view{background:#d0eaea}
 .acts .ibtn + .ibtn{margin-left:2px}
-
-/* Responsive */
 @media(max-width:900px){.auth{grid-template-columns:1fr;min-height:0}
   .brand{padding:28px 24px}.brand h1{font-size:1.7rem}.brand p,.points{display:none}
   .panel{align-items:flex-start;padding:24px 18px 40px}.box{padding:26px 22px}}
@@ -197,36 +164,24 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
 </style>
 </head>
 <body>
-
-<!-- SVG symbol library: brand + check + action icons -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Brand mark: rounded badge + document + magnifier -->
   <symbol id="lg" viewBox="0 0 40 40">
     <defs>
       <linearGradient id="lgGrad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#12a3b8"/>
-        <stop offset="1" stop-color="#0a5b73"/>
+        <stop offset="0" stop-color="#12a3b8"/><stop offset="1" stop-color="#0a5b73"/>
       </linearGradient>
     </defs>
     <rect width="40" height="40" rx="11" fill="url(#lgGrad)"/>
-    <!-- document -->
-    <path d="M12 9.5h11.5L29 15v13.5a1.5 1.5 0 0 1-1.5 1.5H12a1.5 1.5 0 0 1-1.5-1.5v-17A1.5 1.5 0 0 1 12 9.5Z"
-          fill="#ffffff" opacity=".97"/>
+    <path d="M12 9.5h11.5L29 15v13.5a1.5 1.5 0 0 1-1.5 1.5H12a1.5 1.5 0 0 1-1.5-1.5v-17A1.5 1.5 0 0 1 12 9.5Z" fill="#ffffff" opacity=".97"/>
     <path d="M23.5 9.5V14a1 1 0 0 0 1 1H28.5" fill="none" stroke="#0a5b73" stroke-width="1.2" opacity=".55"/>
-    <!-- text lines -->
     <path d="M14.5 19h8M14.5 22h6" stroke="#0a5b73" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
-    <!-- magnifier -->
     <circle cx="25" cy="24.5" r="4.2" fill="#0a5b73" stroke="#ffffff" stroke-width="1.8"/>
     <path d="M28.2 27.7l2.6 2.6" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
   </symbol>
-
-  <!-- Check tick -->
   <symbol id="tk" viewBox="0 0 18 18">
     <circle cx="9" cy="9" r="9" fill="rgba(255,255,255,.16)"/>
     <path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#9fe6ef" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
-
-  <!-- Action icons -->
   <symbol id="ic-open" viewBox="0 0 24 24"><path d="M1.5 12s3.5-6.5 10.5-6.5S22.5 12 22.5 12s-3.5 6.5-10.5 6.5S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="ic-dl" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
   <symbol id="ic-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/></symbol>
@@ -285,7 +240,9 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
         <label>File type<select id="fType"><option value="all">All types</option><option value="pdf">PDF</option><option value="docx">DOCX</option><option value="txt">TXT</option></select></label>
         <label>Uploaded<select id="fDate"><option value="all">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last year</option></select></label>
         <label>Sort by<select id="fSort"><option value="best">Best match</option><option value="new">Newest first</option><option value="old">Oldest first</option><option value="big">Largest first</option></select></label>
+        <label style="display:flex;align-items:center;gap:6px;margin-top:18px"><input type="checkbox" id="fFuzzy" checked style="width:auto"> Typo tolerant</label>
       </div>
+      <div class="help" id="fuzzyNote" style="margin-top:8px"></div>
       <div class="msg" id="searchMsg" role="status" aria-live="polite" style="margin-top:12px"></div>
       <div id="results"></div>
     </div>
@@ -369,7 +326,6 @@ const fmtSize = (b) => (b == null ? "-" : b < 1048576 ? (b / 1024).toFixed(1) + 
 const fmtDate = (t) => (t ? new Date(t * 1000).toLocaleDateString() : "-");
 let token = store.get(), mode = "login";
 
-// ---------- Cognito: sign up / log in / forgot password ----------
 async function cognito(target, body) {
   const res = await fetch("https://cognito-idp." + REGION + ".amazonaws.com/", {
     method: "POST",
@@ -445,7 +401,6 @@ function showApp() { $("auth").hidden = true; $("app").hidden = false; const c =
 function logout(msg) { token = null; store.set(null); $("app").hidden = true; $("auth").hidden = false; $("pw").value = ""; setMode("login", msg); }
 $("logout").onclick = () => logout("Logged out.");
 
-// ---------- API (every call carries the login token) ----------
 async function api(path, options = {}) {
   const res = await fetch(API + path, { ...options, headers: { Authorization: "Bearer " + token } });
   if (res.status === 401) { logout("Session expired. Please log in again."); throw new Error("Please log in"); }
@@ -460,8 +415,6 @@ async function openDoc(id, download) {
     if (download) location.href = d.url; else w.location = d.url;
   } catch (e) { if (w) w.close(); alert(e.message); }
 }
-
-// Icon button builder: inline SVG + title + aria-label
 function iconBtn(iconId, label, cls) {
   const b = document.createElement("button");
   b.type = "button";
@@ -476,7 +429,6 @@ function iconBtn(iconId, label, cls) {
   b.append(svg);
   return b;
 }
-
 function fileButtons(id, withDelete, onDeleted) {
   const o  = iconBtn("ic-open",  "Open",     "ib-open");
   const dl = iconBtn("ic-dl",    "Download", "ib-dl");
@@ -497,7 +449,6 @@ function fileButtons(id, withDelete, onDeleted) {
   return list;
 }
 
-// ---------- tabs ----------
 const TABS = ["search", "upload", "docs", "profile", "admin"];
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b));
@@ -507,7 +458,6 @@ document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   if (b.dataset.tab === "admin") loadAdmin();
 });
 
-// ---------- search ----------
 let qWords = [], lastResults = [];
 function highlight(text, words) {
   const frag = document.createDocumentFragment();
@@ -529,7 +479,7 @@ function renderResults() {
   say("searchMsg", list.length ? list.length + " of " + lastResults.length + " document(s) shown." : "No results match these filters. Try changing them.");
   list.forEach((r) => {
     const card = make("div", "", "hit"), top = make("div", "", "hit-top"), acts = make("div", "", "acts"), sn = document.createElement("p");
-    top.append(make("b", r.file_name), make("span", r.score + " match" + (r.score == 1 ? "" : "es"), "badge"));
+    top.append(make("b", r.file_name), make("span", "Relevance " + Number(r.score).toFixed(1), "badge"));
     const meta = make("small", fmtSize(r.size) + "  ·  " + fmtDate(r.upload_time)); meta.style.color = "var(--mute)";
     (r.snippets && r.snippets.length ? r.snippets : [r.snippet]).slice(0, 2).forEach((t, i) => {
       if (i) sn.append(document.createElement("br")); sn.append("... ", highlight(t, qWords), " ...");
@@ -542,11 +492,11 @@ async function search() {
   const q = $("q").value.trim();
   $("results").replaceChildren(); lastResults = [];
   if (!q) return say("searchMsg", "Type one or more words.", true);
-  say("searchMsg", "Searching..."); $("searchBtn").disabled = true;
+  say("searchMsg", "Searching..."); $("searchBtn").disabled = true; $("fuzzyNote").textContent = "";
   try {
-    const d = await api("/search?q=" + encodeURIComponent(q));
+    const d = await api("/search?q=" + encodeURIComponent(q) + "&fuzzy=" + ($("fFuzzy").checked ? 1 : 0));
     if (!d.results.length) return say("searchMsg", d.note || "None of your documents contain all those words.");
-    qWords = q.toLowerCase().match(/[a-z0-9]+/g) || []; lastResults = d.results; renderResults();
+    qWords = d.variants || q.toLowerCase().match(/[a-z0-9]+/g) || []; $("fuzzyNote").textContent = d.note_fuzzy || ""; lastResults = d.results; renderResults();
   } catch (e) { say("searchMsg", e.message, true); }
   finally { $("searchBtn").disabled = false; }
 }
@@ -554,7 +504,6 @@ $("searchBtn").onclick = search;
 $("q").onkeydown = (e) => { if (e.key === "Enter") search(); };
 ["fType", "fDate", "fSort"].forEach((id) => ($(id).onchange = renderResults));
 
-// ---------- upload ----------
 const showChosen = () => { const f = $("file").files[0]; $("chosen").textContent = f ? f.name + " (" + fmtSize(f.size) + ")" : ""; };
 $("file").onchange = showChosen;
 ["dragenter", "dragover"].forEach((ev) => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
@@ -585,7 +534,6 @@ $("uploadBtn").onclick = async () => {
   finally { $("uploadBtn").disabled = false; }
 };
 
-// ---------- my documents ----------
 const cell = (label, child, cls) => { const td = document.createElement("td"); td.dataset.label = label; if (cls) td.className = cls; td.append(child); return td; };
 async function loadDocs() {
   const body = $("docsTable").tBodies[0];
@@ -606,7 +554,6 @@ async function loadDocs() {
   } catch (e) { say("docsMsg", e.message, true); }
 }
 
-// ---------- profile + delete account ----------
 async function loadProfile() {
   const c = claims(token);
   $("pName").textContent = c.name || "(not set)"; $("pEmail").textContent = c.email || "-"; $("pRole").textContent = isAdmin() ? "Admin" : "User";
@@ -627,7 +574,6 @@ $("delAccount").onclick = async () => {
   finally { $("delAccount").disabled = false; }
 };
 
-// ---------- admin ----------
 async function loadAdmin() {
   const body = $("admUsers").tBodies[0];
   say("admMsg", "Loading...");
@@ -672,7 +618,6 @@ async function viewUserFiles(u) {
   } catch (e) { say("admMsg", e.message, true); }
 }
 
-// ---------- share ----------
 let shareId = null;
 function openShare(id) {
   shareId = id; $("shareUrl").value = ""; say("shareMsg", "");
