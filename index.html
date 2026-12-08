@@ -55,20 +55,16 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .link{border:0;background:none;color:var(--primary);font-weight:600;padding:4px 0;text-align:left;border-radius:6px}
 .link:hover{text-decoration:underline;color:var(--primary-dark)}
 
-/* ---------- Message boxes: styled colored alert, replaces plain text ---------- */
+/* ---------- Inline message boxes ---------- */
 .msg{display:none}
 .msg.show{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);
   font-size:.92rem;line-height:1.45;border:1px solid var(--info-line);background:var(--info-soft);color:var(--info-ink)}
-.msg.show::before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;
-  background:currentColor;
-  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat,
-           radial-gradient(circle,currentColor 60%,transparent 62%);
-  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat;}
+.msg.show::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:currentColor;opacity:.9}
 .msg.show.err{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad-ink);font-weight:600}
 .msg.show.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-ink)}
 .msg.show.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)}
 
-/* Floating toast (used for global errors like wrong password / already exists) */
+/* Floating toast */
 #toasts{position:fixed;top:16px;right:16px;display:grid;gap:10px;z-index:100;max-width:min(92vw,420px)}
 .toast{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;font-size:.92rem;line-height:1.45;
   border:1px solid var(--info-line);background:var(--info-soft);color:var(--info-ink);box-shadow:var(--shadow-2);
@@ -76,10 +72,7 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1
 .toast.err{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad-ink);font-weight:600}
 .toast.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok-ink)}
 .toast.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)}
-.toast .tico{flex:none;width:20px;height:20px;border-radius:50%;background:currentColor;opacity:.9;
-  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat;
-  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M12 8h.01M12 11v5'/></svg>") center/14px no-repeat}
-.toast.ok .tico{background:var(--ok)}
+.toast .tico{flex:none;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.9;margin-top:2px}
 .toast .tclose{margin-left:auto;border:0;background:none;color:inherit;font-size:1.1rem;line-height:1;padding:0 4px;opacity:.7}
 .toast .tclose:hover{opacity:1}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -176,12 +169,14 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
 .ibtn.ib-del{color:var(--bad);background:var(--bad-soft)}
 .ibtn.ib-view{color:var(--primary-dark);background:var(--primary-soft)}
 .ibtn.ib-tag{color:#8a5a00;background:var(--warn-soft)}
+.ibtn.ib-info{color:var(--info);background:var(--info-soft)}
 .ibtn:hover.ib-open{background:#d7e4fc}
 .ibtn:hover.ib-dl{background:#d7ecd9}
 .ibtn:hover.ib-share{background:#e3d6fb}
 .ibtn:hover.ib-del{background:#fbd9d6}
 .ibtn:hover.ib-view{background:#d0eaea}
 .ibtn:hover.ib-tag{background:#f7e6c4}
+.ibtn:hover.ib-info{background:#d8e3fb}
 .acts .ibtn + .ibtn{margin-left:2px}
 
 @media(max-width:900px){.auth{grid-template-columns:1fr;min-height:0}
@@ -233,6 +228,7 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
   <symbol id="ic-del" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/><path d="M10 11v6M14 11v6"/></symbol>
   <symbol id="ic-view" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9h16"/><path d="M8 13h8M8 16h5"/></symbol>
   <symbol id="ic-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></symbol>
 </svg>
 
 <!-- Floating toast host -->
@@ -254,7 +250,7 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
   <section class="panel"><div class="box">
     <h2 id="authTitle">Log in</h2><p class="hint" id="authHint"></p>
     <div class="field"><label for="email">Email</label><input id="email" type="text" inputmode="email" autocapitalize="none" placeholder="you@example.com" autocomplete="username"></div>
-    <div class="field" id="nameWrap" hidden><label for="uname">Username</label><input id="uname" type="text" maxlength="30" placeholder="e.g. hira_s" autocomplete="nickname"><span class="help">3 to 30 characters. This name is shown in the app.</span></div>
+    <div class="field" id="nameWrap" hidden><label for="uname">Username</label><input id="uname" type="text" maxlength="30" placeholder="e.g. john. ,mark" autocomplete="nickname"><span class="help">3 to 30 characters. This name is shown in the app.</span></div>
     <div class="field" id="pwWrap"><label for="pw" id="pwLabel">Password</label>
       <div class="pwrow"><input id="pw" type="password" autocomplete="current-password"><button type="button" id="togglePw" aria-label="Show password">Show</button></div>
       <span class="help" id="pwHelp" hidden>At least 8 characters, with upper case, lower case and a number.</span></div>
@@ -377,6 +373,11 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
   <div class="msg" id="tagMsg" role="status" aria-live="polite"></div>
 </dialog>
 
+<dialog id="detDlg">
+  <div class="row" style="justify-content:space-between;align-items:center"><h3 id="detTitle">Details</h3><button class="sm" id="detClose">Close</button></div>
+  <div id="detBody"></div>
+</dialog>
+
 <script>
 // ===== CHANGE THESE THREE LINES =====
 const API = "https://6gz3t4cmw7.execute-api.ap-southeast-2.amazonaws.com";
@@ -402,10 +403,10 @@ function toast(text, type) {
   host.append(box);
   setTimeout(() => { box.style.transition = "opacity .2s"; box.style.opacity = "0"; setTimeout(() => box.remove(), 200); }, 6000);
 }
-/* Replace native alert() so all popups are colored boxes instead of browser alerts */
+/* Every native alert() becomes a red toast, not a browser popup */
 window.alert = (text) => toast(String(text), "err");
 
-/* say(id, text, bad): renders a colored inline alert box */
+/* say(id, text, bad, kind): colored inline alert */
 function say(id, text, bad, kind) {
   const el = $(id);
   el.textContent = text || "";
@@ -422,6 +423,7 @@ const fmtSize = (b) => (b == null ? "-" : b < 1048576 ? (b / 1024).toFixed(1) + 
 const fmtDate = (t) => (t ? new Date(t * 1000).toLocaleDateString() : "-");
 let token = store.get(), mode = "login";
 
+/* ---------- Cognito ---------- */
 async function cognito(target, body) {
   const res = await fetch("https://cognito-idp." + REGION + ".amazonaws.com/", {
     method: "POST",
@@ -505,6 +507,7 @@ function showApp() { $("auth").hidden = true; $("app").hidden = false; const c =
 function logout(msg) { token = null; store.set(null); $("app").hidden = true; $("auth").hidden = false; $("pw").value = ""; setMode("login", msg); }
 $("logout").onclick = () => logout("Logged out.");
 
+/* ---------- API ---------- */
 async function api(path, options = {}) {
   const res = await fetch(API + path, { ...options, headers: { Authorization: "Bearer " + token } });
   if (res.status === 401) { logout("Session expired. Please log in again."); throw new Error("Please log in"); }
@@ -558,6 +561,7 @@ function fileButtons(id, withDelete, onDeleted) {
   return list;
 }
 
+/* ---------- tabs ---------- */
 const TABS = ["search", "upload", "docs", "profile", "admin"];
 document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b));
@@ -567,6 +571,7 @@ document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
   if (b.dataset.tab === "admin") loadAdmin();
 });
 
+/* ---------- search ---------- */
 let qWords = [], lastResults = [];
 function highlight(text, words) {
   const frag = document.createDocumentFragment();
@@ -674,7 +679,9 @@ async function loadDocs() {
     documents.forEach((d) => {
       const act = document.createElement("td"); act.className = "acts"; act.dataset.label = "";
       act.append(...fileButtons(d.doc_id, true, loadDocs));
-      const tg = iconBtn("ic-tag", "Category and tags", "ib-tag"); tg.onclick = () => openTags(d); act.append(tg);
+      const tg = iconBtn("ic-tag",  "Category and tags", "ib-tag");  tg.onclick  = () => openTags(d);
+      const dt = iconBtn("ic-info", "Details",           "ib-info"); dt.onclick  = () => openDetails(d);
+      act.append(tg, dt);
       const tr = document.createElement("tr");
       tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status, "pill st-" + d.status)),
         cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))),
@@ -684,7 +691,7 @@ async function loadDocs() {
   } catch (e) { say("docsMsg", e.message, true); }
 }
 
-/* ---------- profile + delete account ---------- */
+/* ---------- profile ---------- */
 async function loadProfile() {
   const c = claims(token);
   $("pName").textContent = c.name || "(not set)"; $("pEmail").textContent = c.email || "-"; $("pRole").textContent = isAdmin() ? "Admin" : "User";
@@ -715,7 +722,7 @@ async function loadAdmin() {
     say("admMsg", users.length + " user(s). Total storage used: " + fmtSize(users.reduce((n, u) => n + u.size, 0)));
     api("/admin/stats").then((s) => renderStats(users, s)).catch(() => {});
     users.forEach((u) => {
-      const view = iconBtn("ic-view", "View files", "ib-view");
+      const view = iconBtn("ic-view", "View files",  "ib-view");
       const del  = iconBtn("ic-del",  "Delete user", "ib-del");
       const act = document.createElement("td");
       act.className = "acts"; act.dataset.label = ""; act.append(view, del);
@@ -798,6 +805,22 @@ function renderStats(users, s) {
   s.top_searches.forEach((t) => top.append(make("span", t.term + "  (" + t.hits + ")", "chip")));
   Object.entries(s.by_category).forEach(([c, n]) => top.append(make("span", c + ": " + n + " file(s)", "chip")));
 }
+
+/* ---------- details dialog ---------- */
+function openDetails(d) {
+  $("detTitle").textContent = d.file_name;
+  const b = $("detBody"); b.replaceChildren();
+  const none = (t) => [document.createTextNode(t)];
+  const line = (label, nodes) => { const p = document.createElement("p"); p.style.margin = "10px 0 4px"; p.append(make("b", label + ": "), ...nodes); b.append(p); };
+  line("Category", [make("span", d.category || "General", "chip")]);
+  line("Tags", (d.tags || []).length ? d.tags.map((t) => make("span", "#" + t, "chip")) : none("none"));
+  line("Keywords (AI)", (d.keywords || []).length ? d.keywords.map((k) => make("span", k, "chip")) : none("not available"));
+  line("Entities (AI)", (d.entities || []).length ? d.entities.map((e) => make("span", e.text + " (" + String(e.type).toLowerCase() + ")", "chip")) : none("not available"));
+  line("Words", none((d.word_count || 0) + " (" + (d.unique_words || 0) + " unique)"));
+  line("Read with OCR", none(d.ocr ? "yes" : "no"));
+  $("detDlg").showModal();
+}
+$("detClose").onclick = () => $("detDlg").close();
 
 /* ---------- share ---------- */
 let shareId = null;
