@@ -762,10 +762,20 @@ async function loadAdmin() {
 let afPick = null, afUsers = [];
 async function loadOverview() {
   say("ovMsg", "Loading...");
-  try {
-    const [u, st] = await Promise.all([api("/admin/users"), api("/admin/stats")]);
-    renderStats(u.users, st); say("ovMsg", "");
-  } catch (e) { say("ovMsg", e.message, true); }
+  let users = null, st = null; const fails = [];
+  try { users = (await api("/admin/users")).users; } catch (e) { fails.push("users list (" + e.message + ")"); }
+  try { st = await api("/admin/stats"); } catch (e) { fails.push("search stats (" + e.message + ")"); }
+  if (st) renderStats(users || [], st);
+  else {
+    const box = $("admStats"); box.replaceChildren(); $("admTop").replaceChildren();
+    if (users) [[users.length, "Users"], [users.reduce((n, u) => n + u.documents, 0), "Documents"],
+      [fmtSize(users.reduce((n, u) => n + u.size, 0)), "Storage used"]].forEach(([v, l]) => {
+      const c = document.createElement("div"); c.className = "stat"; c.append(make("b", String(v)), make("span", l)); box.append(c);
+    });
+  }
+  if (!fails.length) return say("ovMsg", "");
+  const net = fails.some((f) => /failed to fetch|networkerror/i.test(f));
+  say("ovMsg", "Could not load: " + fails.join("; ") + "." + (net ? " The browser could not reach the API route (route missing or CORS). Check that GET /admin/stats exists in API Gateway." : ""), true);
 }
 async function viewUserFiles(u) {
   const body = $("admFiles").tBodies[0];
