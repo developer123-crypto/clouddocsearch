@@ -269,13 +269,7 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
     <div class="user"><span><span class="label">Signed in as </span><b id="who"></b></span><button class="sm" id="logout">Log out</button></div>
   </div></header>
   <div class="wrap">
-    <nav role="tablist">
-      <button role="tab" aria-selected="true" data-tab="search">Search</button>
-      <button role="tab" aria-selected="false" data-tab="upload">Upload</button>
-      <button role="tab" aria-selected="false" data-tab="docs">My documents</button>
-      <button role="tab" aria-selected="false" data-tab="profile">Profile</button>
-      <button role="tab" aria-selected="false" data-tab="admin" id="adminTab" hidden>Admin</button>
-    </nav>
+    <nav role="tablist"></nav>
 
     <div id="search">
       <h2 class="section-title">Search your documents</h2>
@@ -315,15 +309,31 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
     </div>
 
     <div id="admin" hidden>
-      <h2 class="section-title">Admin</h2>
-      <p class="section-sub">All users and what they use. Only admins can see this tab.</p>
+      <h2 class="section-title">Users</h2>
+      <p class="section-sub">All registered users and what they use.</p>
       <div class="stats" id="admStats" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:18px"></div>
       <h3 style="margin:0 0 8px">Popular searches</h3>
       <div id="admTop" style="margin-bottom:22px"></div>
       <div class="msg" id="admMsg" role="status" aria-live="polite"></div>
       <div class="scroll"><table id="admUsers" hidden><thead><tr><th>Username</th><th>Email</th><th>Documents</th><th>Storage</th><th>Joined</th><th></th></tr></thead><tbody></tbody></table></div>
-      <h3 id="admFilesTitle" style="margin:22px 0 10px" hidden></h3>
+    </div>
+
+    <div id="adminFiles" hidden>
+      <h2 class="section-title">All files</h2>
+      <p class="section-sub">Choose a user to view, open, download, share or delete their files.</p>
+      <div class="field" style="max-width:420px;margin-bottom:14px"><label for="afUser">User</label><select id="afUser"></select></div>
+      <div class="msg" id="afMsg" role="status" aria-live="polite"></div>
+      <h3 id="admFilesTitle" style="margin:12px 0 10px" hidden></h3>
       <div class="scroll"><table id="admFiles" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+
+    <div id="health" hidden>
+      <h2 class="section-title">System health</h2>
+      <p class="section-sub">Failed files, automatic recoveries and the self-healing log.</p>
+      <div class="stats" id="hStats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:18px"></div>
+      <div class="msg" id="hMsg" role="status" aria-live="polite"></div>
+      <h3 style="margin:18px 0 8px">Recovery log</h3>
+      <div class="scroll"><table id="hLog" hidden><thead><tr><th>Time</th><th>File</th><th>Action</th><th>Details</th></tr></thead><tbody></tbody></table></div>
     </div>
 
     <div id="profile" hidden>
@@ -503,7 +513,7 @@ $("authBtn").onclick = async () => {
   } finally { $("authBtn").disabled = false; }
 };
 function isAdmin() { return (claims(token)["cognito:groups"] || []).includes("admin"); }
-function showApp() { $("auth").hidden = true; $("app").hidden = false; const c = claims(token); $("who").textContent = c.name || c.email || ""; $("adminTab").hidden = !isAdmin(); }
+function showApp() { $("auth").hidden = true; $("app").hidden = false; const c = claims(token); $("who").textContent = c.name || c.email || ""; buildNav(); }
 function logout(msg) { token = null; store.set(null); $("app").hidden = true; $("auth").hidden = false; $("pw").value = ""; setMode("login", msg); }
 $("logout").onclick = () => logout("Logged out.");
 
@@ -562,14 +572,27 @@ function fileButtons(id, withDelete, onDeleted) {
 }
 
 /* ---------- tabs ---------- */
-const TABS = ["search", "upload", "docs", "profile", "admin"];
-document.querySelectorAll("nav button").forEach((b) => b.onclick = () => {
-  document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x === b));
-  TABS.forEach((s) => ($(s).hidden = s !== b.dataset.tab));
-  if (b.dataset.tab === "docs") loadDocs();
-  if (b.dataset.tab === "profile") loadProfile();
-  if (b.dataset.tab === "admin") loadAdmin();
-});
+const USER_TABS = [["search", "Search"], ["upload", "Upload"], ["docs", "My documents"], ["profile", "Profile"]];
+const ADMIN_TABS = [["admin", "Users"], ["adminFiles", "All files"], ["health", "System health"], ["profile", "Profile"]];
+const TABS = ["search", "upload", "docs", "profile", "admin", "adminFiles", "health"];
+function goTab(name) {
+  document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === name));
+  TABS.forEach((s) => ($(s).hidden = s !== name));
+  if (name === "docs") loadDocs();
+  if (name === "profile") loadProfile();
+  if (name === "admin") loadAdmin();
+  if (name === "adminFiles") loadAdminFiles();
+  if (name === "health") loadHealth();
+}
+function buildNav() {
+  const nav = document.querySelector("nav"); nav.replaceChildren();
+  (isAdmin() ? ADMIN_TABS : USER_TABS).forEach(([id, label]) => {
+    const b = document.createElement("button");
+    b.setAttribute("role", "tab"); b.dataset.tab = id; b.textContent = label; b.onclick = () => goTab(id);
+    nav.append(b);
+  });
+  goTab(isAdmin() ? "admin" : "search");
+}
 
 /* ---------- search ---------- */
 let qWords = [], lastResults = [];
@@ -683,7 +706,7 @@ async function loadDocs() {
       const dt = iconBtn("ic-info", "Details",           "ib-info"); dt.onclick  = () => openDetails(d);
       act.append(tg, dt);
       const tr = document.createElement("tr");
-      tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status, "pill st-" + d.status)),
+      tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status === "retrying" ? "Auto-retrying..." : d.status, "pill st-" + d.status)),
         cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))),
         cell("Owner", document.createTextNode(d.owner_name || d.owner_email || "-")), catCell(d), act);
       body.append(tr);
@@ -726,7 +749,7 @@ async function loadAdmin() {
       const del  = iconBtn("ic-del",  "Delete user", "ib-del");
       const act = document.createElement("td");
       act.className = "acts"; act.dataset.label = ""; act.append(view, del);
-      view.onclick = () => viewUserFiles(u);
+      view.onclick = () => { afPick = u.owner; goTab("adminFiles"); };
       del.onclick = async () => {
         if (!confirm("Delete " + (u.email || u.owner) + " and ALL their files? This cannot be undone.")) return;
         try { await api("/admin/users/" + encodeURIComponent(u.owner), { method: "DELETE" }); $("admFiles").hidden = true; $("admFilesTitle").hidden = true; loadAdmin(); }
@@ -740,6 +763,7 @@ async function loadAdmin() {
     });
   } catch (e) { say("admMsg", e.message, true); }
 }
+let afPick = null, afUsers = [];
 async function viewUserFiles(u) {
   const body = $("admFiles").tBodies[0];
   $("admFilesTitle").hidden = false; $("admFilesTitle").textContent = "Files of " + (u.email || u.owner);
@@ -749,13 +773,54 @@ async function viewUserFiles(u) {
     if (!documents.length) $("admFilesTitle").textContent += " (no files)";
     documents.forEach((d) => {
       const act = document.createElement("td"); act.className = "acts"; act.dataset.label = "";
-      act.append(...fileButtons(d.doc_id, true, () => { viewUserFiles(u); loadAdmin(); }));
+      act.append(...fileButtons(d.doc_id, true, () => { afPick = u.owner; loadAdminFiles(); }));
       const tr = document.createElement("tr");
       tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status, "pill st-" + d.status)),
         cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))), act);
       body.append(tr);
     });
-  } catch (e) { say("admMsg", e.message, true); }
+  } catch (e) { say("afMsg", e.message, true); }
+}
+async function loadAdminFiles() {
+  say("afMsg", "Loading...");
+  try {
+    const { users } = await api("/admin/users"); afUsers = users;
+    const sel = $("afUser"), o0 = document.createElement("option");
+    o0.value = ""; o0.textContent = "Choose a user"; sel.replaceChildren(o0);
+    users.forEach((u) => { const o = document.createElement("option"); o.value = u.owner; o.textContent = (u.email || u.owner) + " (" + u.documents + " files)"; sel.append(o); });
+    say("afMsg", users.length ? "" : "No users yet.");
+    if (afPick) { sel.value = afPick; afPick = null; }
+    const u = users.find((x) => x.owner === sel.value);
+    if (u) viewUserFiles(u); else { $("admFiles").hidden = true; $("admFilesTitle").hidden = true; }
+  } catch (e) { say("afMsg", e.message, true); }
+}
+$("afUser").onchange = () => {
+  const u = afUsers.find((x) => x.owner === $("afUser").value);
+  if (u) viewUserFiles(u); else { $("admFiles").hidden = true; $("admFilesTitle").hidden = true; }
+};
+
+/* ---------- system health (self-healing) ---------- */
+async function loadHealth() {
+  const body = $("hLog").tBodies[0];
+  say("hMsg", "Loading...");
+  try {
+    const h = await api("/admin/health");
+    $("hStats").replaceChildren();
+    [[h.total, "Total files"], [h.failed, "Failed"], [h.recovered, "Auto-recovered"],
+     [h.last_heal ? new Date(h.last_heal * 1000).toLocaleString() : "Never", "Last self-heal"]].forEach(([v, l]) => {
+      const c = document.createElement("div"); c.className = "stat"; c.append(make("b", String(v == null ? 0 : v)), make("span", l)); $("hStats").append(c);
+    });
+    const log = h.log || [];
+    body.replaceChildren(); $("hLog").hidden = !log.length;
+    say("hMsg", log.length ? "" : "No recoveries recorded yet.");
+    log.forEach((r) => {
+      const tr = document.createElement("tr");
+      tr.append(cell("Time", document.createTextNode(r.time ? new Date(r.time * 1000).toLocaleString() : "-")),
+        cell("File", document.createTextNode(r.file_name || "-")), cell("Action", make("span", r.action || "-", "pill")),
+        cell("Details", document.createTextNode(r.message || "")));
+      body.append(tr);
+    });
+  } catch (e) { say("hMsg", "Could not load health data: " + e.message, true); }
 }
 
 /* ---------- preview ---------- */
