@@ -346,7 +346,7 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
         <div class="stat"><span>Username</span><b id="pName">-</b></div>
         <div class="stat"><span>Role</span><b id="pRole">User</b></div>
         <div class="stat"><span>Email</span><b id="pEmail" style="font-size:1rem;word-break:break-all">-</b></div>
-        <div class="stats"><div class="stat"><b id="pDocs">0</b><span>Documents</span></div><div class="stat"><b id="pIdx">0</b><span>Indexed</span></div><div class="stat"><b id="pSize">0 KB</b><span>Storage used</span></div></div>
+        <div class="stats" id="pStats"><div class="stat"><b id="pDocs">0</b><span>Documents</span></div><div class="stat"><b id="pIdx">0</b><span>Indexed</span></div><div class="stat"><b id="pSize">0 KB</b><span>Storage used</span></div></div>
         <div class="danger">
           <h3>Delete my account</h3>
           <p>This permanently deletes your account, all your uploaded files and their search entries. It cannot be undone.</p>
@@ -718,6 +718,8 @@ async function loadDocs() {
 async function loadProfile() {
   const c = claims(token);
   $("pName").textContent = c.name || "(not set)"; $("pEmail").textContent = c.email || "-"; $("pRole").textContent = isAdmin() ? "Admin" : "User";
+  $("pStats").hidden = isAdmin();   // admins do not upload files, so no document numbers
+  if (isAdmin()) return;
   try {
     const { documents } = await api("/documents");
     $("pDocs").textContent = documents.length;
