@@ -305,6 +305,13 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
       <div class="scroll"><table id="docsTable" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th>Owner</th><th>Category</th><th></th></tr></thead><tbody></tbody></table></div>
     </div>
 
+    <div id="trash" hidden>
+      <h2 class="section-title">Trash</h2>
+      <p class="section-sub">Deleted files are kept for 7 days. Restore them, or delete them for good.</p>
+      <div class="msg" id="trashMsg" role="status" aria-live="polite"></div>
+      <div class="scroll"><table id="trashTable" hidden><thead><tr><th>File</th><th>Deleted</th><th>Days left</th><th>Size</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+
     <div id="adminOverview" hidden>
       <h2 class="section-title">Overview</h2>
       <p class="section-sub">Totals for the whole system and what people search for most.</p>
@@ -323,11 +330,11 @@ dialog h3{margin-bottom:6px;font-size:1.15rem}
 
     <div id="adminFiles" hidden>
       <h2 class="section-title">All files</h2>
-      <p class="section-sub">Choose a user to view, open, download, share or delete their files.</p>
+      <p class="section-sub">Choose a user to see their files (name, status, size, date). Admins cannot open or delete a single file. To remove a user's data, delete the user in the Users tab.</p>
       <div class="field" style="max-width:420px;margin-bottom:14px"><label for="afUser">User</label><select id="afUser"></select></div>
       <div class="msg" id="afMsg" role="status" aria-live="polite"></div>
       <h3 id="admFilesTitle" style="margin:12px 0 10px" hidden></h3>
-      <div class="scroll"><table id="admFiles" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th><th></th></tr></thead><tbody></tbody></table></div>
+      <div class="scroll"><table id="admFiles" hidden><thead><tr><th>File</th><th>Status</th><th>Size</th><th>Date</th></tr></thead><tbody></tbody></table></div>
     </div>
 
     <div id="health" hidden>
@@ -549,7 +556,7 @@ function iconBtn(iconId, label, cls) {
   return b;
 }
 
-function fileButtons(id, withDelete, onDeleted) {
+function fileButtons(id, withDelete, onDeleted, deleteMsg) {
   const pv = iconBtn("ic-view",  "Preview",  "ib-view");
   const o  = iconBtn("ic-open",  "Open",     "ib-open");
   const dl = iconBtn("ic-dl",    "Download", "ib-dl");
@@ -562,8 +569,8 @@ function fileButtons(id, withDelete, onDeleted) {
   if (withDelete) {
     const del = iconBtn("ic-del", "Delete", "ib-del");
     del.onclick = async () => {
-      if (!confirm("Delete this file and its search entries?")) return;
-      try { await api("/documents/" + encodeURIComponent(id), { method: "DELETE" }); onDeleted(); }
+      if (!confirm(deleteMsg || "Move this file to Trash? You can restore it for 7 days.")) return;
+      try { await api("/documents/" + encodeURIComponent(id), { method: "DELETE" }); toast("Moved to Trash.", "ok"); onDeleted(); }
       catch (e) { toast(e.message, "err"); }
     };
     list.push(del);
@@ -572,13 +579,14 @@ function fileButtons(id, withDelete, onDeleted) {
 }
 
 /* ---------- tabs ---------- */
-const USER_TABS = [["search", "Search"], ["upload", "Upload"], ["docs", "My documents"], ["profile", "Profile"]];
+const USER_TABS = [["search", "Search"], ["upload", "Upload"], ["docs", "My documents"], ["trash", "Trash"], ["profile", "Profile"]];
 const ADMIN_TABS = [["adminOverview", "Overview"], ["admin", "Users"], ["adminFiles", "All files"], ["health", "System health"], ["profile", "Profile"]];
-const TABS = ["search", "upload", "docs", "profile", "adminOverview", "admin", "adminFiles", "health"];
+const TABS = ["search", "upload", "docs", "trash", "profile", "adminOverview", "admin", "adminFiles", "health"];
 function goTab(name) {
   document.querySelectorAll("nav button").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === name));
   TABS.forEach((s) => ($(s).hidden = s !== name));
   if (name === "docs") loadDocs();
+  if (name === "trash") loadTrash();
   if (name === "profile") loadProfile();
   if (name === "adminOverview") loadOverview();
   if (name === "admin") loadAdmin();
@@ -782,6 +790,36 @@ async function loadOverview() {
   const net = fails.some((f) => /failed to fetch|networkerror/i.test(f));
   say("ovMsg", "Could not load: " + fails.join("; ") + "." + (net ? " The browser could not reach the API route (route missing or CORS). Check that GET /admin/stats exists in API Gateway." : ""), true);
 }
+const TRASH_DAYS = 7;
+async function loadTrash() {
+  const body = $("trashTable").tBodies[0];
+  say("trashMsg", "Loading...");
+  try {
+    const { documents } = await api("/documents?trash=1");
+    body.replaceChildren(); $("trashTable").hidden = !documents.length;
+    say("trashMsg", documents.length ? "" : "Trash is empty.");
+    documents.forEach((d) => {
+      const left = Math.max(0, Math.ceil(TRASH_DAYS - (Date.now() / 1000 - Number(d.trashed_at)) / 86400));
+      const act = document.createElement("td"); act.className = "acts"; act.dataset.label = "";
+      const rs = make("button", "Restore", "sm"); rs.type = "button";
+      rs.onclick = async () => {
+        try { await api("/documents/" + encodeURIComponent(d.doc_id) + "/restore", { method: "PUT" }); toast("File restored. It will be searchable again in a few seconds.", "ok"); loadTrash(); }
+        catch (e) { toast(e.message, "err"); }
+      };
+      const fv = make("button", "Delete forever", "sm del"); fv.type = "button";
+      fv.onclick = async () => {
+        if (!confirm("Delete this file forever? This cannot be undone.")) return;
+        try { await api("/documents/" + encodeURIComponent(d.doc_id) + "?forever=1", { method: "DELETE" }); loadTrash(); }
+        catch (e) { toast(e.message, "err"); }
+      };
+      act.append(rs, fv);
+      const tr = document.createElement("tr");
+      tr.append(cell("File", document.createTextNode(d.file_name)), cell("Deleted", document.createTextNode(fmtDate(d.trashed_at))),
+        cell("Days left", document.createTextNode(left + (left === 1 ? " day" : " days"))), cell("Size", document.createTextNode(fmtSize(d.size))), act);
+      body.append(tr);
+    });
+  } catch (e) { say("trashMsg", e.message, true); }
+}
 async function loadHealth() {
   const body = $("hLog").tBodies[0];
   say("hMsg", "Loading...");
@@ -812,11 +850,9 @@ async function viewUserFiles(u) {
     body.replaceChildren(); $("admFiles").hidden = !documents.length;
     if (!documents.length) $("admFilesTitle").textContent += " (no files)";
     documents.forEach((d) => {
-      const act = document.createElement("td"); act.className = "acts"; act.dataset.label = "";
-      act.append(...fileButtons(d.doc_id, true, () => { afPick = u.owner; loadAdminFiles(); }));
       const tr = document.createElement("tr");
       tr.append(cell("File", document.createTextNode(d.file_name)), cell("Status", make("span", d.status, "pill st-" + d.status)),
-        cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))), act);
+        cell("Size", document.createTextNode(fmtSize(d.size))), cell("Date", document.createTextNode(fmtDate(d.upload_time))));
       body.append(tr);
     });
   } catch (e) { say("afMsg", e.message, true); }
